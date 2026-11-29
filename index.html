@@ -111,6 +111,7 @@ details.aprende p{font-size:15px}
 .editor pre,.editor textarea{margin:0;padding:18px 20px;font:400 14.5px/1.75 var(--mono);white-space:pre-wrap;word-wrap:break-word;tab-size:2;min-height:164px;letter-spacing:0}
 .editor pre{pointer-events:none;color:var(--tx2)}
 .editor textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:transparent;caret-color:var(--w);overflow:hidden}
+.editor textarea::selection{background:rgba(255,255,255,.3)}
 .k{color:var(--w);font-weight:500}.s{color:#c4c4c0}.nu{color:var(--tx2)}.f{color:var(--tx)}.hueco{background:rgba(255,255,255,.14);color:var(--w);border-radius:3px}
 .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acciones .tip{font:400 12px var(--mono);color:var(--tx3);margin-left:auto}
@@ -315,7 +316,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 1.2.0 · Tipografía Google Sans (OFL)</p>
+        <p>Versión 1.3.0 · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
         <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
@@ -783,7 +784,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
 </script>
 <script>
 'use strict';
-var VERSION = '1.2.0';
+var VERSION = '1.3.0';
 var PUSH_URL = '';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -844,8 +845,24 @@ function Editor(id, chipsId, alCorrer, alCambiar) {
   ta.addEventListener('input', sync);
   ta.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); alCorrer(); }
-    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insertar('  '); }
+    else if (e.key === 'Tab') { e.preventDefault(); if (!saltar(e.shiftKey)) insertar('  '); }
   });
+  /* Los ___ son huecos: se seleccionan enteros, así lo que escribís los reemplaza. Tab salta al siguiente. */
+  function huecos() { var r = [], re = /___/g, m; while ((m = re.exec(ta.value))) r.push(m.index); return r; }
+  function elegir(i) { ta.setSelectionRange(i, i + 3); }
+  function saltar(atras) {
+    var h = huecos(); if (!h.length) return false;
+    var a = ta.selectionStart, b = ta.selectionEnd, sel = h.indexOf(a) >= 0 && b - a === 3, n;
+    if (atras) { n = h.filter(function (i) { return i < a; }).pop(); if (n === undefined) n = h[h.length - 1]; }
+    else { n = h.filter(function (i) { return i > a || (!sel && i >= a); })[0]; if (n === undefined) n = h[0]; }
+    elegir(n); return true;
+  }
+  function alTocar() {
+    if (ta.selectionStart !== ta.selectionEnd) return;
+    var p = ta.selectionStart, h = huecos().filter(function (i) { return p >= i && p <= i + 3; })[0];
+    if (h !== undefined) elegir(h);
+  }
+  ta.addEventListener('mouseup', alTocar); ta.addEventListener('touchend', function () { setTimeout(alTocar, 0); });
   function insertar(txt) {
     var a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
     var hueco = v.indexOf('___');          // si hay un ___ y no hay selección, se rellena ese primero
@@ -856,7 +873,7 @@ function Editor(id, chipsId, alCorrer, alCambiar) {
   var c = document.getElementById(chipsId);
   c.innerHTML = chips.map(function (x) { return '<button>' + esc(x) + '</button>'; }).join('');
   c.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { var t = e.target.textContent; insertar(/^[,()*=<>]$/.test(t) ? t + ' ' : t + ' '); } });
-  return { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, insertar: insertar, foco: function () { ta.focus(); } };
+  return { get: function () { return ta.value; }, set: function (v, enfocar) { ta.value = v; sync(); if (enfocar && /___/.test(v) && matchMedia('(pointer:fine)').matches) { setTimeout(function () { ta.focus(); saltar(false); }, 30); } }, insertar: insertar, foco: function () { ta.focus(); } };
 }
 
 /* ── Esquema ── */
@@ -923,7 +940,7 @@ function abrirMision(id) {
   actual = m; m._pistas = 0;
   var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
   $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"' + (hc ? '' : ' open') + '><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
-  ed1.set(st.codigo[m.id] || m.base);
+  ed1.set(st.codigo[m.id] || m.base, true);
   $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
   pintarEsquema('esquema', ed1, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
@@ -996,6 +1013,7 @@ function chequearLogros(silencioso) {
 
 /* 🥚 Huevo: quien mira sqlite_master encuentra una tabla que no está en el mapa. */
 function huevo(sql, out) {
+  /* 🥚 v1.3 */ if (out.r && out.r.values.length === 1 && out.r.values[0].length === 1 && out.r.values[0][0] === 42 && !st.v42) { st.v42 = 1; guardar(); toast('42. La respuesta a todo… menos a esta misión.'); }
   if (/sqlite_(master|schema)/i.test(sql)) st.vioMaster = 1;
   if (/cofre_secreto/i.test(sql) && st.vioMaster && !st.logros.arqueo && out.r) {
     st.logros.arqueo = Date.now(); st.xp += 50; guardar(); pintarBarra();
@@ -1039,7 +1057,7 @@ $('#volver').onclick = function () { ir('mapa'); };
 $('#btnAjustes').onclick = function () { ir('ajustes'); };
 $('#btnRun').onclick = ejecutarMision;
 $('#btnRun2').onclick = ejecutarLab;
-$('#btnBase').onclick = function () { ed1.set(actual.base); delete st.codigo[actual.id]; guardar(); fb('fb1'); $('#res1').innerHTML = ''; ed1.foco(); };
+$('#btnBase').onclick = function () { ed1.set(actual.base, true); delete st.codigo[actual.id]; guardar(); fb('fb1'); $('#res1').innerHTML = ''; ed1.foco(); };
 $('#btnPista').onclick = function () {
   var m = actual; if (m._pistas >= m.pistas.length) return;
   $('#pistas').insertAdjacentHTML('beforeend', '<div class="pista">' + esc(m.pistas[m._pistas]) + '</div>'); m._pistas++;

@@ -5,3 +5,8 @@
 - **Cómo se activa:** en el Laboratorio (o en una misión), consultar `sqlite_master` (por ejemplo `SELECT name FROM sqlite_master`) y después `SELECT * FROM cofre_secreto`. Da +50 XP y el logro oculto «Arqueólogo».
 - **Por qué:** `sqlite_master` (en otros motores, `information_schema`) es una habilidad real: mirar qué hay en una base que no conocés.
 - **Cómo se apaga:** borrar en `src/app.html` las líneas marcadas con 🥚 (la creación de la tabla en `abrirBase` y la función `huevo`) y correr `python3 build.py`.
+
+## v1.3.0 · La respuesta a todo
+- **Qué es:** un aviso guardado para cuando una consulta devuelve una sola celda con el valor 42.
+- **Cómo se activa:** en el Laboratorio, `SELECT 42` (o cualquier consulta que dé exactamente 42). Sale una sola vez.
+- **Cómo se apaga:** borrar la línea marcada con 🥚 v1.3 en la función `huevo` de `src/app.html` y correr `python3 build.py`.

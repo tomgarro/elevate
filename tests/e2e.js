@@ -76,6 +76,14 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pm.fill('#ed1 textarea', 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
   ok(/LIMIT 10/.test(await pm.inputValue('#ed1 textarea')), 'chip inserta LIMIT');
   await pm.click('#btnRun'); await pm.waitForSelector('#capa.on'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
+  // huecos ___: quedan seleccionados, se escribe encima y Tab salta al siguiente
+  await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => { delete st.codigo.m02; }); await pg.click('[data-m="m02"]'); await pg.waitForTimeout(150);
+  const selH = () => pg.evaluate(() => { var t = document.querySelector('#ed1 textarea'); return t.value.slice(t.selectionStart, t.selectionEnd); });
+  ok(await selH() === '___', 'al abrir, el primer ___ queda seleccionado');
+  await pg.keyboard.type('nombre'); ok((await pg.inputValue('#ed1 textarea')).startsWith('SELECT nombre, ___'), 'escribir reemplaza el hueco sin borrar nada: ' + JSON.stringify(await pg.inputValue('#ed1 textarea')));
+  await pg.keyboard.press('Tab'); ok(await selH() === '___', 'Tab salta al siguiente hueco'); await pg.keyboard.type('precio');
+  ok(await pg.inputValue('#ed1 textarea') === 'SELECT nombre, precio\nFROM juegos\nLIMIT 10', 'consulta completa sin tocar nada a mano');
+  await pg.fill('#ed1 textarea', 'SELECT ___ FROM juegos'); await pg.click('#ed1 textarea', { position: { x: 60, y: 22 } }); 
   // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
   const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
   const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };
