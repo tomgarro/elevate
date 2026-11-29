@@ -59,4 +59,13 @@ r = await W.fetch(req('/sub', { sub: S }), env); ok(r.status === 429, 'tope de 2
 env.SUBS.m.clear(); await W.fetch(req('/sub', { sub: S }), env);
 r = await W.fetch(req('/baja', { endpoint }), env); ok(env.SUBS.m.size === 0, '/baja borra');
 r = await W.fetch(new Request('https://x/publica', { headers: { origin: 'https://malo.com' } }), env); ok(!r.headers.get('access-control-allow-origin'), 'sin CORS para otros sitios');
+// sincronización de progreso
+const K = 'AbCdEfGhJkLmNpQr2345';
+const pc = { v: 1, xp: 30, hechas: { m01: { xp: 10 }, m02: { xp: 20 } }, logros: { primero: 1 }, semanas: ['2026-W48'] };
+const cel = { v: 1, xp: 15, hechas: { m03: { xp: 15 } }, logros: {}, semanas: ['2026-W47'], lab: 3 };
+r = await (await W.fetch(req('/progreso', { k: K, p: pc }), env)).json(); ok(r.ok && r.p.xp === 30, 'progreso: la PC guarda');
+r = await (await W.fetch(req('/progreso', { k: K, p: cel }), env)).json(); ok(r.p.xp === 45 && Object.keys(r.p.hechas).length === 3 && r.p.semanas.length === 2 && r.p.lab === 3, 'progreso: el celu se une sin perder nada');
+r = await (await W.fetch(req('/progreso', { k: K }), env)).json(); ok(r.p && r.p.xp === 45, 'progreso: leer sin mandar');
+r = await W.fetch(req('/progreso', { k: 'corta' }), env); ok(r.status === 400, 'progreso: clave corta rechazada');
+r = await (await W.fetch(req('/progreso', { k: 'ZzZzZzZzZzZzZzZz9999' }), env)).json(); ok(r.ok && r.p === null, 'progreso: otra clave está vacía');
 console.log(fallas ? fallas + ' fallas' : 'todo OK'); process.exit(fallas ? 1 : 0);

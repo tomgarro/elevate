@@ -53,6 +53,8 @@ const MAL = {
     // la consulta base con ___ debe fallar con un error entendible (o estar ya completa)
     // (la app no deja ejecutar mientras quede un ___; igual, si SQLite falla, el error tiene que estar traducido)
     if (/___/.test(m.base)) { try { q(m.base); } catch (err) { ok(!/^SQLite dice/.test(Motor.errorAmable(err.message)), m.id + ': error sin traducir: ' + err.message); } }
+    // la consulta base nunca debe venir ya aprobada
+    try { ok(!Motor.corregir(m, q(m.base), e).ok || m.libre, m.id + ': la base ya viene resuelta'); } catch (err) {}
     // pista final = respuesta (cuando la pista tiene la consulta completa)
     const pf = m.pistas[m.pistas.length - 1];
     if (/^SELECT /.test(pf) && !/\(___\)/.test(m.base)) ok(Motor.corregir(m, q(pf), e).ok, m.id + ': la última pista no resuelve');

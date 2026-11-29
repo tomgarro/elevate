@@ -15,7 +15,9 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   console.log('  carga en', Date.now() - t0, 'ms');
   ok(await pg.locator('.mi').count() === 26, '26 misiones en el mapa');
   await pg.screenshot({ path: SHOTS + '/1-mapa.png' });
-  await pg.click('#btnSeguir'); await pg.click('#btnRun');
+  await pg.click('#btnSeguir');
+  await pg.click('#btnRun'); ok(/___/.test(await pg.textContent('#fb1')), 'la misión 1 NO viene resuelta');
+  await pg.fill('#ed1 textarea', 'SELECT * FROM juegos LIMIT 10'); await pg.click('#btnRun');
   await pg.waitForSelector('#capa.on'); ok(/\+10 XP/.test(await pg.textContent('#premio')), 'misión 1: +10 XP');
   ok(/Primer botín/.test(await pg.textContent('#premio')), 'logro primer botín');
   await pg.screenshot({ path: SHOTS + '/2-premio.png' });
@@ -74,6 +76,22 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pm.fill('#ed1 textarea', 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
   ok(/LIMIT 10/.test(await pm.inputValue('#ed1 textarea')), 'chip inserta LIMIT');
   await pm.click('#btnRun'); await pm.waitForSelector('#capa.on'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
+  // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
+  const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
+  const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };
+  await ctx.route('http://sync.test/progreso', falso);
+  const ctxS = await b.newContext({ viewport: { width: 390, height: 800 } }); await ctxS.route(/steamstatic|steampowered/, (r) => r.abort()); await ctxS.route('http://sync.test/progreso', falso);
+  const pgS = await ctxS.newPage(); await pgS.goto('http://localhost:8765/'); await pgS.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
+  await pg.evaluate(() => { PUSH_URL = 'http://sync.test'; }); await pgS.evaluate(() => { PUSH_URL = 'http://sync.test'; });
+  await pg.click('nav [data-v="logros"]'); await pg.click('#btnAjustes'); await pg.click('#btnSyncOn'); await pg.waitForFunction(() => st.syncUlt);
+  const claveS = await pg.inputValue('#syncKey'); ok(/^[A-Za-z0-9]{20}$/.test(claveS), 'la PC genera la clave de sincronización');
+  await pgS.click('#btnAjustes'); await pgS.fill('#syncIn', claveS); await pgS.click('#btnSyncPegar'); await pgS.waitForFunction(() => st.syncUlt);
+  const xpPC = await pg.evaluate(() => st.xp), xpCel = await pgS.evaluate(() => st.xp);
+  ok(xpCel === xpPC && xpPC > 0, 'el celu trae el mismo XP que la PC (' + xpCel + ')');
+  await pgS.click('#nav [data-v="mapa"]'); await pgS.click('.mi:not(.hecha):not(:disabled)'); const idm = await pgS.evaluate(() => actual.id);
+  await pgS.fill('#ed1 textarea', await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#capa.on'); await pgS.waitForTimeout(400);
+  await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
+  ok(await pg.evaluate((i) => !!st.hechas[i], idm), 'lo que hace el celu aparece en la PC: ' + idm);
   errs.splice(0, errs.length, ...errs.filter((e) => !/ERR_FAILED|net::|Failed to load resource/.test(e)));
   ok(errs.length === 0, 'sin errores de JS ' + JSON.stringify(errs.filter(e=>!/ERR_FAILED|net::/.test(e))));
   await b.close(); srv.close();

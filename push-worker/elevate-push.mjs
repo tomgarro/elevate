@@ -9,6 +9,7 @@
 // Rutas:
 //   GET  /          estado
 //   GET  /claves    genera la clave nueva para copiar (solo mientras no esté cargada)
+//   POST /progreso  sincroniza el progreso entre dispositivos (clave personal)
 //   GET  /publica   clave pública VAPID (la usa la app para suscribirse)
 //   POST /sub       { sub, proxima, hechas }  guarda o actualiza la suscripción de un dispositivo
 //   POST /baja      { endpoint }              la borra
@@ -124,6 +125,19 @@ async function todas(env) {
   return out;
 }
 
+
+/** Une dos estados de progreso: nunca se pierde nada (misiones, logros y semanas se suman; XP y contadores, el mayor). */
+function unir(a, b) {
+  a = a || {}; b = b || {};
+  const o = { v: 1, hechas: { ...(b.hechas || {}), ...(a.hechas || {}) }, logros: { ...(b.logros || {}), ...(a.logros || {}) } };
+  for (const k of Object.keys(b.hechas || {})) if (!(a.hechas || {})[k]) o.hechas[k] = b.hechas[k];
+  o.semanas = [...new Set([...(a.semanas || []), ...(b.semanas || [])])].slice(-520);
+  const suma = Object.values(o.hechas).reduce((t, h) => t + ((h && h.xp) | 0), 0) + (o.logros.arqueo ? 50 : 0);
+  o.xp = Math.max(suma, a.xp | 0, b.xp | 0);
+  o.errores = Math.max(a.errores | 0, b.errores | 0); o.lab = Math.max(a.lab | 0, b.lab | 0);
+  return o;
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), listo = !!(env.VAPID_JWK && env.SUBS);
@@ -145,6 +159,18 @@ export default {
       const ant = previa ? JSON.parse(previa) : {};
       await env.SUBS.put(k, JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, proxima: String(b.proxima || '').slice(0, 80), hechas: Math.max(0, Math.min(999, b.hechas | 0)), prueba: ant.prueba || 0 }));
       return json({ ok: true }, 200, req);
+    }
+    if (u.pathname === '/progreso') {   // sincroniza el progreso entre dispositivos con una clave personal
+      const k = String(b && b.k || '');
+      if (!/^[A-Za-z0-9]{16,64}$/.test(k)) return json({ ok: false, error: 'clave' }, 400, req);
+      const id = 'prog:' + (await clave(k)).slice(4), previo = await env.SUBS.get(id, 'json');
+      let m = previo || null;
+      if (b.p) {
+        if (JSON.stringify(b.p).length > 60000) return json({ ok: false, error: 'grande' }, 413, req);
+        m = unir(b.p, previo);
+        await env.SUBS.put(id, JSON.stringify(m));
+      }
+      return json({ ok: true, p: m }, 200, req);
     }
     if (u.pathname === '/baja') { if (b && b.endpoint) await env.SUBS.delete(await clave(String(b.endpoint))); return json({ ok: true }, 200, req); }
     if (u.pathname === '/prueba') {
@@ -168,4 +194,4 @@ export default {
   }
 };
 
-export { cifrar, vapid, publicaDe, mensaje };
+export { cifrar, vapid, publicaDe, mensaje, unir };

@@ -285,8 +285,22 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
         </div>
         <p id="avisoEstado" style="margin-top:8px"></p>
       </div>
+      <div class="card" id="cardSync">
+        <h3>Mismo progreso en todos tus dispositivos</h3>
+        <p id="syncTx">Se sincroniza solo, con una clave personal. En el primer dispositivo tocá «Activar»; en los demás, pegá la misma clave.</p>
+        <div id="syncOff">
+          <div class="acciones" style="margin-top:0"><button class="btn oro" id="btnSyncOn">Activar sincronización</button></div>
+          <textarea class="codigo" id="syncIn" placeholder="¿Ya la activaste en otro dispositivo? Pegá acá la clave" style="height:46px;margin-top:12px"></textarea>
+          <div class="acciones"><button class="btn chico" id="btnSyncPegar">Usar esta clave</button></div>
+        </div>
+        <div id="syncOn" hidden>
+          <textarea class="codigo" id="syncKey" readonly style="height:46px"></textarea>
+          <div class="acciones"><button class="btn chico" id="btnSyncCopiar">Copiar clave</button><button class="btn chico" id="btnSyncAhora">Sincronizar ahora</button><button class="btn chico" id="btnSyncOff">Desactivar</button></div>
+          <p id="syncEstado" style="margin:8px 0 0"></p>
+        </div>
+      </div>
       <div class="card">
-        <h3>Pasar el progreso a otro dispositivo</h3>
+        <h3>Pasar el progreso a mano</h3>
         <p>Copiá este código y pegalo en Elevate de la compu o del celu (Ajustes → Pegar código).</p>
         <textarea class="codigo" id="codigoSalida" readonly></textarea>
         <div class="acciones"><button class="btn chico" id="btnCopiar">Copiar código</button></div>
@@ -490,7 +504,7 @@ function ganar(m, r) {
   nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + ic(l.ico) + '<span>Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</span></div>'; });
   h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-sig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-cerrar>Ver mi resultado</button><button class="btn" data-mapa>Mapa</button></div>';
   premio(h, !previa);
-  pintarBarra(); pintarMapa(); avisoActualizar();
+  pintarBarra(); pintarMapa(); avisoActualizar(); sincronizar();
 }
 function lootHtml(r) {
   if (!r) return '';
@@ -590,17 +604,49 @@ var instalarEv = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalarEv = e; $('#cardInstalar').hidden = false; });
 $('#btnInstalar').onclick = function () { if (instalarEv) { instalarEv.prompt(); instalarEv = null; $('#cardInstalar').hidden = true; } };
 function codigoProgreso() { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, xp: st.xp, hechas: st.hechas, logros: st.logros, semanas: st.semanas, errores: st.errores || 0, lab: st.lab || 0 })))); }
-function pintarAjustes() { $('#codigoSalida').value = codigoProgreso(); avisoPintar(); }
+function pintarAjustes() { $('#codigoSalida').value = codigoProgreso(); syncPintar(); avisoPintar(); }
 $('#btnCopiar').onclick = function () { var t = $('#codigoSalida'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { toast('Código copiado'); }, function () { document.execCommand('copy'); toast('Código copiado'); }); };
-$('#btnPegar').onclick = function () {
-  var o; try { o = JSON.parse(decodeURIComponent(escape(atob($('#codigoEntrada').value.trim())))); } catch (e) { toast('Ese código no se entiende. Copialo entero.'); return; }
+function unirProgreso(o) {
   Object.keys(o.hechas || {}).forEach(function (k) { if (!st.hechas[k]) st.hechas[k] = o.hechas[k]; });
   Object.keys(o.logros || {}).forEach(function (k) { if (!st.logros[k]) st.logros[k] = o.logros[k]; });
   (o.semanas || []).forEach(function (s) { if (st.semanas.indexOf(s) < 0) st.semanas.push(s); });
   st.xp = Math.max(st.xp, Object.keys(st.hechas).reduce(function (a, k) { return a + (st.hechas[k].xp || 0); }, 0) + (st.logros.arqueo ? 50 : 0), o.xp || 0);
   st.errores = Math.max(st.errores || 0, o.errores || 0); st.lab = Math.max(st.lab || 0, o.lab || 0);
-  guardar(); pintarBarra(); pintarAjustes(); $('#codigoEntrada').value = ''; toast('Progreso unido');
+  guardar();
+}
+$('#btnPegar').onclick = function () {
+  var o; try { o = JSON.parse(decodeURIComponent(escape(atob($('#codigoEntrada').value.trim())))); } catch (e) { toast('Ese código no se entiende. Copialo entero.'); return; }
+  unirProgreso(o); pintarBarra(); pintarAjustes(); $('#codigoEntrada').value = ''; toast('Progreso unido');
 };
+
+/* ── Sincronización entre dispositivos (Worker /progreso, clave personal) ── */
+function estadoSync() { return { v: 1, xp: st.xp, hechas: st.hechas, logros: st.logros, semanas: st.semanas, errores: st.errores || 0, lab: st.lab || 0 }; }
+var syncBusy = false;
+async function sincronizar(manual) {
+  if (!PUSH_URL || !st.syncKey || syncBusy || !navigator.onLine) return;
+  syncBusy = true;
+  try {
+    var r = await (await fetch(PUSH_URL + '/progreso', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ k: st.syncKey, p: estadoSync() }) })).json();
+    if (!r.ok) throw new Error(r.error || 'sync');
+    if (r.p) { unirProgreso(r.p); pintarBarra(); if ($('#v-mapa').classList.contains('on')) pintarMapa(); chequearLogros(true); }
+    st.syncUlt = Date.now(); guardar();
+    if (manual) toast('Sincronizado');
+  } catch (e) { if (manual) toast('No pude sincronizar. Probá de nuevo.'); }
+  syncBusy = false; syncPintar();
+}
+function syncPintar() {
+  var on = !!st.syncKey, ok = !!PUSH_URL;
+  $('#syncOff').hidden = on || !ok; $('#syncOn').hidden = !on;
+  if (!ok) $('#syncTx').textContent = 'Todavía falta conectar el servicio en Cloudflare. Mientras tanto podés pasar el progreso a mano, abajo.';
+  if (on) { $('#syncKey').value = st.syncKey; $('#syncEstado').textContent = st.syncUlt ? 'Última sincronización: ' + new Date(st.syncUlt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : 'Todavía no sincronizó.'; }
+}
+function claveNueva() { var a = new Uint8Array(20), c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', s = ''; crypto.getRandomValues(a); for (var i = 0; i < 20; i++) s += c[a[i] % c.length]; return s; }
+$('#btnSyncOn').onclick = function () { st.syncKey = claveNueva(); guardar(); syncPintar(); sincronizar(true); };
+$('#btnSyncPegar').onclick = function () { var k = $('#syncIn').value.trim(); if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { toast('Esa clave no parece completa. Copiala entera.'); return; } st.syncKey = k; $('#syncIn').value = ''; guardar(); syncPintar(); sincronizar(true); };
+$('#btnSyncCopiar').onclick = function () { var t = $('#syncKey'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { toast('Clave copiada'); }, function () { document.execCommand('copy'); toast('Clave copiada'); }); };
+$('#btnSyncAhora').onclick = function () { sincronizar(true); };
+$('#btnSyncOff').onclick = function () { delete st.syncKey; delete st.syncUlt; guardar(); syncPintar(); toast('Sincronización desactivada en este dispositivo'); };
+document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
 $('#btnBorrar').onclick = function () { $('#borrarConf').hidden = false; };
 $('#btnBorrarSi').onclick = function () { localStorage.removeItem(CLAVE); location.reload(); };
 
@@ -656,6 +702,7 @@ async function avisoActualizar(sub) {
   pintarEsquema('esquema2', ed2, ['juegos', 'generos', 'etiquetas']);
   pintarBarra(); pintarMapa();
   $('#cargando').remove();
+  sincronizar();
   var q = new URLSearchParams(location.search);
   if (q.get('m') === 'sig') { var s = siguiente(); if (s) abrirMision(s.id); }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
