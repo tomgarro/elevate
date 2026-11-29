@@ -53,6 +53,9 @@ const MAL = {
     // la consulta base con ___ debe fallar con un error entendible (o estar ya completa)
     // (la app no deja ejecutar mientras quede un ___; igual, si SQLite falla, el error tiene que estar traducido)
     if (/___/.test(m.base)) { try { q(m.base); } catch (err) { ok(!/^SQLite dice/.test(Motor.errorAmable(err.message)), m.id + ': error sin traducir: ' + err.message); } }
+    // el enunciado y «lo que necesitás saber» no pueden regalar la respuesta (4 palabras seguidas de la solución)
+    { const tx = (m.aprende + ' ' + m.historia).replace(/<[^>]+>/g, '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').toLowerCase(), tk = (m.sol || '').toLowerCase().split(/\s+/);
+      for (let i = 0; i + 3 < tk.length; i++) { const w = tk.slice(i, i + 4).join(' '); if (tx.includes(w)) { ok(false, m.id + ': el enunciado regala la respuesta: «' + w + '»'); break; } } }
     // la consulta base nunca debe venir ya aprobada
     try { ok(!Motor.corregir(m, q(m.base), e).ok || m.libre, m.id + ': la base ya viene resuelta'); } catch (err) {}
     // pista final = respuesta (cuando la pista tiene la consulta completa)

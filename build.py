@@ -3,7 +3,7 @@ Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprim
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '1.3.0'
+VERSION = '1.3.1'
 PUSH_URL = ''   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):

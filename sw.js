@@ -1,5 +1,5 @@
 /* Service worker de Elevate: guarda la app para abrirla sin internet y muestra los avisos de los sábados. */
-const CACHE = 'elevate-1.3.0';
+const CACHE = 'elevate-1.3.1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png', 'icons/apple-touch-180.png', 'icons/favicon-32.png', 'icons/favicon-16.png'];
 
 self.addEventListener('install', (e) => {
