@@ -68,17 +68,17 @@ var Motor = (function () {
   }
 
   var LOGROS = [
-    { id: 'primero', ico: '🗝️', nombre: 'Primer botín', desc: 'Completaste tu primera misión.' },
-    { id: 'sabado', ico: '☕', nombre: 'Sábado de cofre', desc: 'Una misión un sábado a la mañana.' },
-    { id: 'limpio', ico: '🎯', nombre: 'Sin ayuda', desc: '5 misiones sin pistas ni solución.' },
-    { id: 'tropiezos', ico: '🧱', nombre: 'Errar es parte', desc: '10 errores de SQL. Así se aprende.' },
-    { id: 'jefe1', ico: '💰', nombre: 'Cazador de joyas', desc: 'Venciste al jefe de las £5.' },
-    { id: 'joins', ico: '🧭', nombre: 'Cartógrafo', desc: 'Terminaste «Unir mapas».' },
-    { id: 'racha3', ico: '🔥', nombre: 'Tres semanas', desc: 'Racha de 3 semanas.' },
-    { id: 'lab', ico: '🧪', nombre: 'Curioso', desc: '25 consultas en el Laboratorio.' },
-    { id: 'nivel5', ico: '⭐', nombre: 'Analista', desc: 'Llegaste al nivel 5.' },
-    { id: 'todo', ico: '👑', nombre: 'Dueño del cofre', desc: 'Todas las misiones.' },
-    { id: 'arqueo', ico: '🏺', nombre: '???', desc: 'Secreto.', oculto: true }
+    { id: 'primero', ico: 'key', nombre: 'Primer botín', desc: 'Completaste tu primera misión.' },
+    { id: 'sabado', ico: 'cup', nombre: 'Sábado de cofre', desc: 'Una misión un sábado a la mañana.' },
+    { id: 'limpio', ico: 'target', nombre: 'Sin ayuda', desc: '5 misiones sin pistas ni solución.' },
+    { id: 'tropiezos', ico: 'bricks', nombre: 'Errar es parte', desc: '10 errores de SQL. Así se aprende.' },
+    { id: 'jefe1', ico: 'gem', nombre: 'Cazador de joyas', desc: 'Venciste al jefe de las £5.' },
+    { id: 'joins', ico: 'compass', nombre: 'Cartógrafo', desc: 'Terminaste «Unir mapas».' },
+    { id: 'racha3', ico: 'flame', nombre: 'Tres semanas', desc: 'Racha de 3 semanas.' },
+    { id: 'lab', ico: 'flask', nombre: 'Curioso', desc: '25 consultas en el Laboratorio.' },
+    { id: 'nivel5', ico: 'star', nombre: 'Analista', desc: 'Llegaste al nivel 5.' },
+    { id: 'todo', ico: 'crown', nombre: 'Dueño del cofre', desc: 'Todas las misiones.' },
+    { id: 'arqueo', ico: 'urn', nombre: '???', desc: 'Secreto.', oculto: true }
   ];
   /** Logros nuevos según el estado. `ahora` es la fecha local. */
   function logrosNuevos(st, misiones, ahora) {

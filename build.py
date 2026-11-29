@@ -3,7 +3,7 @@ Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprim
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 PUSH_URL = ''   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):
@@ -15,12 +15,26 @@ def main():
     if not os.path.exists(db):
         import runpy; runpy.run_path(os.path.join(AQUI, 'tools', 'make_db.py'), run_name='__main__')
     html = leer('src', 'app.html')
+    # Marca y tipografía: se leen de brand/ y fonts/ (cambiar el logo = reemplazar los SVG, ver docs/MARCA.md)
+    logo = leer('brand', 'logo.svg').strip().replace('\n', '')
+    logo_ch = leer('brand', 'logo-small.svg').strip().replace('\n', '')
+    faces = ''
+    for fam, arch, peso in [('Google Sans', 'google-sans-400', 400), ('Google Sans', 'google-sans-500', 500), ('Google Sans', 'google-sans-700', 700), ('Google Sans Code', 'google-sans-code-400', 400), ('Google Sans Code', 'google-sans-code-500', 500)]:
+        faces += '@font-face{font-family:"%s";font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % (fam, peso, base64.b64encode(leer('fonts', arch + '.woff2', modo='rb')).decode())
+    iconos = {'ajustes': '<path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/><circle cx="12" cy="12" r="3"/>', 'atras': '<path d="M19 12H5M11 6l-6 6 6 6"/>'}
+    for n, d in iconos.items():
+        html = html.replace('__I_' + n + '__', '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>')
     partes = {
         '__WASM_B64__': base64.b64encode(leer('vendor', 'sql-wasm.wasm', modo='rb')).decode(),
         '__DB_B64__': base64.b64encode(gzip.compress(leer('data', 'botin.db', modo='rb'), 9, mtime=0)).decode(),
         '/*__SQLJS__*/': leer('vendor', 'sql-wasm.js'),
         '/*__MISIONES__*/': leer('src', 'misiones.js'),
         '/*__MOTOR__*/': leer('src', 'motor.js'),
+        '/*__FUENTES__*/': faces,
+        '__LOGO_SMALL_JS__': logo_ch,
+        '__LOGO_JS__': logo,
+        '__LOGO_SMALL__': logo_ch,
+        '__LOGO__': logo,
         '__VERSION__': VERSION,
         '__PUSH_URL__': PUSH_URL,
     }
