@@ -1,0 +1,81 @@
+// Prueba en Chromium real: carga, misión 1, error amable, jefe de £5, laboratorio, código de progreso, offline.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const RAIZ = path.join(__dirname, '..'), SHOTS = process.env.SHOTS || '/tmp';
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(RAIZ, p);
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TIPOS[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m); } else console.log('✓', m); };
+(async () => {
+  await new Promise((r) => srv.listen(8765, r));
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), pg = await ctx.newPage();
+  const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await ctx.route(/steamstatic|steampowered/, (r) => r.abort());   // sin internet a Steam: la tarjeta tiene que aguantar
+  const t0 = Date.now(); await pg.goto('http://localhost:8765/'); await pg.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
+  console.log('  carga en', Date.now() - t0, 'ms');
+  ok(await pg.locator('.mi').count() === 26, '26 misiones en el mapa');
+  await pg.screenshot({ path: SHOTS + '/1-mapa.png' });
+  await pg.click('#btnSeguir'); await pg.click('#btnRun');
+  await pg.waitForSelector('#capa.on'); ok(/\+10 XP/.test(await pg.textContent('#premio')), 'misión 1: +10 XP');
+  ok(/Primer botín/.test(await pg.textContent('#premio')), 'logro primer botín');
+  await pg.screenshot({ path: SHOTS + '/2-premio.png' });
+  await pg.click('[data-sig]');
+  ok(/Solo lo que importa/.test(await pg.textContent('#enunciado')), 'pasa a la misión 2');
+  await pg.click('#btnRun'); ok(/___/.test(await pg.textContent('#fb1')), 'avisa del ___ sin ejecutar');
+  await pg.fill('#ed1 textarea', 'SELECT nombre, precios FROM juegos LIMIT 10'); await pg.click('#btnRun');
+  ok(/No existe la columna «precios»/.test(await pg.textContent('#fb1')), 'error amable');
+  await pg.fill('#ed1 textarea', 'SELECT nombre FROM juegos LIMIT 10'); await pg.click('#btnRun');
+  ok(/precio/.test(await pg.textContent('#fb1')), 'dice qué columna falta');
+  await pg.fill('#ed1 textarea', 'SELECT nombre, precio\nFROM juegos\nLIMIT 10'); await pg.keyboard.press('Control+Enter');
+  await pg.waitForSelector('#capa.on'); ok(true, 'Ctrl+Enter resuelve la misión 2');
+  await pg.screenshot({ path: SHOTS + '/3-premio2.png' });
+  await pg.click('[data-cerrar]');
+  // jefe de £5 (nivel 4) directo: el nivel se habilita al hacer una de nivel 3; marcamos progreso real resolviendo las previas
+  const res = { m03: 'SELECT COUNT(*) FROM juegos', m04: 'SELECT nombre FROM juegos WHERE precio = 0', m09: 'SELECT nombre, positivas FROM juegos ORDER BY positivas DESC LIMIT 10',
+    m15: 'SELECT nombre, precio, ROUND(positivas * 100.0 / (positivas + negativas), 1) AS pct\nFROM juegos\nWHERE precio < 5 AND positivas + negativas >= 1000\nORDER BY pct DESC\nLIMIT 10' };
+  for (const id of Object.keys(res)) {
+    await pg.click('#volver'); await pg.click('[data-m="' + id + '"]'); await pg.fill('#ed1 textarea', res[id]); await pg.click('#btnRun');
+    await pg.waitForSelector('#capa.on', { timeout: 5000 }).catch(() => {}); ok(await pg.isVisible('#capa.on'), 'resuelve ' + id);
+    if (id === 'm15') { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/4-jefe.png' }); ok(/Cazador de joyas/.test(await pg.textContent('#premio')), 'logro del jefe'); ok(await pg.locator('.loot a').count() === 3, 'tres cartas de botín aunque no carguen las imágenes'); }
+    await pg.click('[data-cerrar]');
+  }
+  await pg.screenshot({ path: SHOTS + '/5-tabla.png', fullPage: false });
+  // laboratorio + huevo
+  await pg.click('nav [data-v="lab"]'); await pg.fill('#ed2 textarea', "SELECT name FROM sqlite_master WHERE type = 'table'"); await pg.click('#btnRun2');
+  ok(/cofre_secreto/.test(await pg.textContent('#res2')), 'sqlite_master muestra la tabla oculta');
+  await pg.fill('#ed2 textarea', 'SELECT * FROM cofre_secreto'); await pg.click('#btnRun2'); await pg.waitForSelector('#capa.on');
+  ok(/Arqueólogo/.test(await pg.textContent('#premio')), 'huevo se activa'); await pg.click('[data-cerrar]');
+  await pg.fill('#ed2 textarea', 'DROP TABLE juegos'); await pg.click('#btnRun2'); await pg.click('#btnReset');
+  await pg.fill('#ed2 textarea', 'SELECT COUNT(*) FROM juegos'); await pg.click('#btnRun2'); ok(/11\.353/.test(await pg.textContent('#res2')), 'reiniciar base después de un DROP');
+  await pg.screenshot({ path: SHOTS + '/6-lab.png' });
+  // logros + progreso
+  await pg.click('nav [data-v="logros"]'); await pg.screenshot({ path: SHOTS + '/7-logros.png' });
+  const xp = await pg.evaluate(() => JSON.parse(localStorage.getItem('elevate.sql.v1')).xp); ok(xp > 0, 'XP guardado: ' + xp);
+  await pg.click('#btnAjustes'); const codigo = await pg.inputValue('#codigoSalida'); ok(codigo.length > 50, 'código de progreso');
+  await pg.waitForFunction(() => /falta conectar/.test(document.querySelector('#avisoEstado').textContent), null, { timeout: 3000 }).catch(() => {});
+  ok(/falta conectar/.test(await pg.textContent('#avisoEstado')), 'avisos: explica que falta Cloudflare');
+  await pg.screenshot({ path: SHOTS + '/8-ajustes.png' });
+  // otro dispositivo: pega el código
+  const ctx2 = await b.newContext(), p2 = await ctx2.newPage(); await p2.goto('http://localhost:8765/'); await p2.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
+  await p2.click('#btnAjustes'); await p2.fill('#codigoEntrada', codigo); await p2.click('#btnPegar');
+  const xp2 = await p2.evaluate(() => JSON.parse(localStorage.getItem('elevate.sql.v1')).xp); ok(xp2 === xp, 'el otro dispositivo queda con el mismo XP (' + xp2 + ')');
+  // offline: service worker
+  await pg.goto('http://localhost:8765/'); await pg.waitForSelector('#cargando', { state: 'detached' });
+  await pg.evaluate(() => navigator.serviceWorker.ready); await pg.waitForTimeout(800);
+  await ctx.setOffline(true); await pg.reload(); await pg.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
+  ok(await pg.locator('.mi.hecha').count() >= 6, 'abre sin internet con el progreso');
+  await ctx.setOffline(false);
+  // celular
+  const m = await b.newContext({ ...require('playwright').devices['Pixel 7'] }), pm = await m.newPage();
+  await pm.goto('http://localhost:8765/'); await pm.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
+  await pm.screenshot({ path: SHOTS + '/9-celu-mapa.png' });
+  await pm.click('#btnSeguir'); await pm.screenshot({ path: SHOTS + '/10-celu-mision.png' });
+  ok(await pm.isVisible('#chips1'), 'chips de SQL en el celu');
+  await pm.fill('#ed1 textarea', 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
+  ok(/LIMIT 10/.test(await pm.inputValue('#ed1 textarea')), 'chip inserta LIMIT');
+  await pm.click('#btnRun'); await pm.waitForSelector('#capa.on'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
+  errs.splice(0, errs.length, ...errs.filter((e) => !/ERR_FAILED|net::|Failed to load resource/.test(e)));
+  ok(errs.length === 0, 'sin errores de JS ' + JSON.stringify(errs.filter(e=>!/ERR_FAILED|net::/.test(e))));
+  await b.close(); srv.close();
+  console.log(fallas ? fallas + ' fallas' : 'todo OK'); process.exit(fallas ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

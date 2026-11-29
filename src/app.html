@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elevate · SQL con juegos de Steam</title>
+<meta name="theme-color" content="#12141c">
+<meta name="description" content="Misiones de SQL sobre 11.000 juegos de Steam. Offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#12141c;--bg2:#1a1d28;--bg3:#232736;--line:#2e3346;--tx:#e9e6df;--tx2:#9a9cab;--oro:#f2b84b;--oro2:#ffd98a;--ok:#57d39a;--mal:#ff7a6b;--azul:#7aa7ff;--r:14px;--mono:ui-monospace,"Cascadia Code",Consolas,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:76px;scroll-padding-bottom:80px}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+code{font-family:var(--mono);font-size:.9em;background:var(--bg3);padding:1px 5px;border-radius:5px;color:var(--oro2)}
+a{color:var(--azul)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+/* barra */
+header{position:sticky;top:0;z-index:20;background:rgba(18,20,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.3px;font-size:18px}
+.logo img{width:28px;height:28px;border-radius:7px}
+.nv{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+.nvnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:conic-gradient(var(--oro) calc(var(--p)*1%),var(--bg3) 0);position:relative}
+.nvnum::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--bg)}
+.nvnum b{position:relative}
+.nvtx{font-size:12px;color:var(--tx2);line-height:1.2;white-space:nowrap}
+.nvtx strong{display:block;color:var(--tx);font-size:13px}
+.racha{font-size:13px;color:var(--oro2);white-space:nowrap}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+.ico:hover{background:var(--bg3)}
+nav{display:flex;gap:4px}
+nav button{padding:8px 12px;border-radius:10px;color:var(--tx2);font-weight:600}
+nav button.on{color:var(--tx);background:var(--bg3)}
+@media (max-width:700px){header{backdrop-filter:none;background:var(--bg)}.nvtx{display:none}nav{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--bg2);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}body{padding-bottom:70px}.logo span{display:none}}
+.sab{background:linear-gradient(90deg,#3b2a0c,#2a1f0a);color:var(--oro2);font-size:13px;text-align:center;padding:6px 10px;border-bottom:1px solid #4a3714}
+main{padding:18px 0 40px}
+.vista{display:none}.vista.on{display:block}
+/* tarjetas */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.muted{color:var(--tx2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:11px;background:var(--bg3);font-weight:650;border:1px solid var(--line)}
+.btn:hover{border-color:#454b66}
+.btn.oro{background:linear-gradient(180deg,var(--oro2),var(--oro));color:#2a1c00;border:0;box-shadow:0 4px 18px rgba(242,184,75,.25)}
+.btn.chico{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+/* mapa de niveles */
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;padding:20px;background:radial-gradient(120% 140% at 0% 0%,#2b2440 0%,var(--bg2) 55%);}
+.hero h1{margin:0 0 4px;font-size:22px}.rama{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--ok);margin-bottom:6px}
+.hero p{margin:0}
+.niveles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.nivel h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.nivel .tema{font-size:12px;color:var(--tx2);margin:2px 0 10px}
+.nivel.bloq{opacity:.5}
+.mis{display:flex;flex-direction:column;gap:6px}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid transparent;text-align:left;width:100%}
+.mi:hover:not(:disabled){border-color:var(--line)}
+.mi .est{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none;background:var(--bg3)}
+.mi.hecha .est{background:var(--ok);color:#06301c}
+.mi.jefe .est{background:#4a2a14;color:var(--oro2)}
+.mi.hecha.jefe .est{background:var(--oro);color:#2a1c00}
+.mi .xp{margin-left:auto;font-size:12px;color:var(--tx2)}
+/* misión */
+.mision{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}.mision>*{min-width:0}
+@media (max-width:900px){.mision{grid-template-columns:minmax(0,1fr)}.esquema{order:3}}
+.volver{color:var(--tx2);font-size:14px;margin-bottom:10px;display:inline-block}
+.enunciado h2{margin:0 0 6px;font-size:20px}
+.enunciado .etq{font-size:12px;color:var(--oro2);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.enunciado p{margin:6px 0}
+details.aprende{margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;border:1px solid var(--line)}
+details.aprende summary{cursor:pointer;font-weight:650;color:var(--azul)}
+.editor{position:relative;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#0d0f15;overflow:hidden}
+.editor:focus-within{border-color:#566089}
+.editor pre,.editor textarea{margin:0;padding:14px;font:15px/1.55 var(--mono);white-space:pre-wrap;word-wrap:break-word;tab-size:2;min-height:150px}
+.editor pre{pointer-events:none;color:var(--tx)}
+.editor textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:transparent;caret-color:var(--oro2);overflow:hidden}
+.k{color:#c792ea;font-weight:600}.s{color:#c3e88d}.nu{color:#f78c6c}.f{color:var(--azul)}.hueco{background:#4a3714;color:var(--oro2);border-radius:3px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.acciones .tip{font-size:12px;color:var(--tx2);margin-left:auto}
+@media (pointer:coarse){.acciones .tip{display:none}}
+.chips{display:none;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+@media (pointer:coarse){.chips{display:flex}}
+.chips button{flex:none;font:13px var(--mono);padding:6px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--line)}
+.feedback{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;display:none}
+.feedback.on{display:block}
+.feedback.mal{background:#3a1d1b;border:1px solid #6b2d26;color:#ffc9c1}
+.feedback.info{background:#1b2540;border:1px solid #2f4277;color:#cfdcff}
+.pista{margin-top:8px;font-size:14px;padding:8px 12px;border-left:3px solid var(--oro);background:var(--bg);border-radius:0 8px 8px 0}
+/* resultados */
+.res{margin-top:12px}
+.resinfo{font-size:12px;color:var(--tx2);margin-bottom:6px}
+.tabla{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--bg3);font-weight:650;z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+td.nulo{color:var(--tx2);font-style:italic}
+tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+/* esquema */
+.esquema h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--tx2)}
+.tb{margin-bottom:10px}
+.tb summary{cursor:pointer;font-weight:700;font-family:var(--mono);font-size:14px;color:var(--oro2)}
+.tb ul{list-style:none;margin:6px 0 0;padding:0}
+.tb li{display:flex;gap:6px;align-items:baseline;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.tb li:hover{background:var(--bg3)}
+.tb li b{font-family:var(--mono);font-weight:500;font-size:13px}
+.tb li span{color:var(--tx2);font-size:12px}
+/* botín */
+.capa{position:fixed;inset:0;z-index:50;background:rgba(6,7,11,.78);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.capa.on{display:flex}
+.premio{width:min(560px,100%);text-align:center;padding:24px;position:relative;overflow:hidden;animation:sube .35s ease-out}
+@keyframes sube{from{transform:translateY(16px) scale(.97);opacity:0}}
+.premio h2{margin:4px 0;font-size:24px}
+.xpgana{font-size:38px;font-weight:900;color:var(--oro);text-shadow:0 0 24px rgba(242,184,75,.45)}
+.loot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+@media (max-width:500px){.loot{grid-template-columns:1fr 1fr}.loot a:nth-child(3){display:none}}
+.loot a{display:block;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#2b2440,#1b2540);text-decoration:none;color:var(--tx);border:1px solid var(--line);animation:carta .5s ease-out backwards}
+.loot a:nth-child(2){animation-delay:.12s}.loot a:nth-child(3){animation-delay:.24s}
+@keyframes carta{from{transform:rotateY(80deg);opacity:0}}
+.loot img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block;background:var(--bg3)}
+.loot span{display:block;font-size:12px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chispa{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:cae 1.6s ease-in forwards}
+@keyframes cae{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+.nuevo-logro{margin-top:8px;padding:8px;border-radius:10px;background:#2a1f0a;color:var(--oro2);font-size:14px}
+/* logros */
+.logros{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.logro{display:flex;gap:12px;align-items:center}
+.logro .l-ico{font-size:28px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--bg3);flex:none}
+.logro.no{opacity:.4;filter:grayscale(1)}
+.logro b{display:block}
+.logro small{color:var(--tx2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat b{display:block;font-size:24px}
+.stat small{color:var(--tx2)}
+/* ajustes */
+.panel{max-width:640px;display:grid;gap:12px}
+.panel h3{margin:0 0 6px;font-size:16px}
+.panel p{margin:4px 0 10px;color:var(--tx2);font-size:14px}
+textarea.codigo{width:100%;height:80px;background:#0d0f15;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px var(--mono)}
+.cargando{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100;text-align:center}
+.cargando .cofre{font-size:54px;animation:late 1s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.08) rotate(-4deg)}}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;display:none;max-width:90vw}
+.toast.on{display:block;animation:sube .25s}
+</style>
+</head>
+<body>
+<div class="cargando" id="cargando"><div><div class="cofre">🧰</div><p class="muted" id="cargaTx">Abriendo el cofre…</p></div></div>
+
+<header>
+  <div class="sab" id="sabado" hidden>☕ Sábado: todas las misiones dan <b>XP doble</b>.</div>
+  <div class="wrap top">
+    <div class="logo"><img src="icons/icon-192.png" alt=""><span>Elevate</span></div>
+    <nav id="nav">
+      <button data-v="mapa" class="on">🗺️ Misiones</button>
+      <button data-v="lab">🧪 Laboratorio</button>
+      <button data-v="logros">🏆 Logros</button>
+    </nav>
+    <div class="nv">
+      <div class="racha" id="racha" title="Semanas seguidas con al menos una misión"></div>
+      <div class="nvnum" id="nvnum" style="--p:0"><b>1</b></div>
+      <div class="nvtx" id="nvtx"></div>
+      <button class="ico" id="btnAjustes" title="Ajustes" aria-label="Ajustes">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- MAPA -->
+  <section class="vista on" id="v-mapa">
+    <div class="card hero">
+      <div><div class="rama">🌱 Rama 1 · SQL · Botín de Steam</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
+      <button class="btn oro" id="btnSeguir">▶ Seguir</button>
+    </div>
+    <div class="niveles" id="niveles"></div>
+  </section>
+
+  <!-- MISIÓN -->
+  <section class="vista" id="v-mision">
+    <button class="volver" id="volver">← Mapa</button>
+    <div class="mision">
+      <aside class="card esquema" id="esquema"></aside>
+      <div>
+        <div class="card enunciado" id="enunciado"></div>
+        <div class="editor" id="ed1"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL"></textarea></div>
+        <div class="chips" id="chips1"></div>
+        <div class="acciones">
+          <button class="btn oro" id="btnRun">▶ Ejecutar</button>
+          <button class="btn chico" id="btnPista">💡 Pista</button>
+          <button class="btn chico" id="btnSol">👀 Ver solución</button>
+          <button class="btn chico" id="btnBase">↺ Empezar de nuevo</button>
+          <span class="tip">Ctrl + Enter ejecuta</span>
+        </div>
+        <div id="pistas"></div>
+        <div class="feedback" id="fb1"></div>
+        <div class="res" id="res1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABORATORIO -->
+  <section class="vista" id="v-lab">
+    <div class="mision">
+      <aside class="card esquema" id="esquema2"></aside>
+      <div>
+        <div class="card enunciado"><span class="etq">Laboratorio</span><h2>Consultá lo que quieras</h2><p class="muted">Sin misión ni corrección. Si rompés algo (un DELETE, un DROP), «Reiniciar base» lo deja como nuevo.</p></div>
+        <div class="editor" id="ed2"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL"></textarea></div>
+        <div class="chips" id="chips2"></div>
+        <div class="acciones">
+          <button class="btn oro" id="btnRun2">▶ Ejecutar</button>
+          <button class="btn chico" id="btnReset">♻️ Reiniciar base</button>
+          <span class="tip">Ctrl + Enter ejecuta</span>
+        </div>
+        <div class="feedback" id="fb2"></div>
+        <div class="res" id="res2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGROS -->
+  <section class="vista" id="v-logros">
+    <div class="stats" id="stats"></div>
+    <div class="logros" id="logros"></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="vista" id="v-ajustes">
+    <button class="volver" data-ir="mapa">← Mapa</button>
+    <div class="panel">
+      <div class="card" id="cardInstalar" hidden>
+        <h3>📲 Instalar Elevate</h3>
+        <p>Queda como app en la compu o en el celu, con ícono propio, y anda sin internet.</p>
+        <button class="btn oro" id="btnInstalar">Instalar</button>
+      </div>
+      <div class="card">
+        <h3>🔔 Recordatorio de los sábados</h3>
+        <p>Un aviso los sábados a las 10:00 con tu próxima misión. Nada más, nunca te reta.</p>
+        <div class="acciones" style="margin-top:0">
+          <button class="btn oro" id="btnAviso">Activar</button>
+          <button class="btn chico" id="btnProbar" hidden>Mandarme uno de prueba</button>
+        </div>
+        <p id="avisoEstado" style="margin-top:8px"></p>
+      </div>
+      <div class="card">
+        <h3>🔁 Pasar el progreso a otro dispositivo</h3>
+        <p>Copiá este código y pegalo en Elevate de la compu o del celu (Ajustes → Pegar código).</p>
+        <textarea class="codigo" id="codigoSalida" readonly></textarea>
+        <div class="acciones"><button class="btn chico" id="btnCopiar">Copiar código</button></div>
+        <textarea class="codigo" id="codigoEntrada" placeholder="Pegá acá el código del otro dispositivo" style="margin-top:10px"></textarea>
+        <div class="acciones"><button class="btn chico" id="btnPegar">Pegar código</button><span class="muted" style="font-size:12px">Se queda con lo mejor de los dos.</span></div>
+      </div>
+      <div class="card">
+        <h3>Datos</h3>
+        <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
+        <p>Versión __VERSION__</p>
+        <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
+        <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi" style="color:var(--mal)">Sí, borrar</button></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="capa" id="capa"><div class="card premio" id="premio"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="text/plain" id="wasm64">__WASM_B64__</script>
+<script type="text/plain" id="db64">__DB_B64__</script>
+<script>/*__SQLJS__*/</script>
+<script>/*__MISIONES__*/</script>
+<script>/*__MOTOR__*/</script>
+<script>
+'use strict';
+var VERSION = '__VERSION__';
+var PUSH_URL = '__PUSH_URL__';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var SQL, db, dbBytes;
+
+/* ── Estado (localStorage) ── */
+var CLAVE = 'elevate.sql.v1';   // un estado por rama del árbol
+var st = (function () { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
+['hechas', 'logros', 'codigo', 'pistasVistas'].forEach(function (k) { st[k] = st[k] || {}; });
+st.semanas = st.semanas || []; st.xp = st.xp || 0;
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify(st)); }
+
+/* ── Base de datos ── */
+async function bytesDe(id, gz) {
+  var r = await fetch('data:application/octet-stream;base64,' + document.getElementById(id).textContent.trim());
+  if (!gz) return new Uint8Array(await r.arrayBuffer());
+  return new Uint8Array(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+function abrirBase() {
+  if (db) db.close();
+  db = new SQL.Database(dbBytes);
+  /* 🥚 */ db.run("CREATE TABLE cofre_secreto (mensaje TEXT); INSERT INTO cofre_secreto VALUES ('Encontraste la tabla que no figura en ningún mapa. sqlite_master lista todo lo que hay en la base: ahora sabés mirar debajo del piso. +50 XP de arqueólogo.')");
+}
+function correr(sql) {
+  var t0 = performance.now(), r = db.exec(sql), ms = performance.now() - t0;
+  return { r: r.length ? r[r.length - 1] : null, ms: ms };
+}
+function esperado(m) { if (!m._e && !m.libre) m._e = db.exec(m.sol)[0] || { columns: [], values: [] }; return m._e; }
+
+/* ── Editor con colores ── */
+var KW = /^(SELECT|FROM|WHERE|AND|OR|NOT|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|LEFT|INNER|ON|LIKE|IN|IS|NULL|BETWEEN|CASE|WHEN|THEN|ELSE|END|DISTINCT|UNION|ALL|WITH|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|CREATE|TABLE|OFFSET)$/i;
+function pintar(s) {
+  return esc(s).replace(/('[^']*'?)|(\b\d+(?:\.\d+)?\b)|(___)|\b(COUNT|AVG|SUM|MIN|MAX|ROUND|LOWER|UPPER|LENGTH|SUBSTR|COALESCE|IFNULL|CAST|ABS)(?=\s*\()|([A-Za-z_]+)/g, function (t, s1, n, h, f, w) {
+    if (s1) return '<span class="s">' + s1 + '</span>';
+    if (n) return '<span class="nu">' + n + '</span>';
+    if (h) return '<span class="hueco">___</span>';
+    if (f) return '<span class="f">' + f + '</span>';
+    return KW.test(w) ? '<span class="k">' + w + '</span>' : w;
+  }) + '\n';
+}
+function Editor(id, chipsId, alCorrer, alCambiar) {
+  var el = document.getElementById(id), pre = el.querySelector('pre'), ta = el.querySelector('textarea');
+  function sync() { pre.innerHTML = pintar(ta.value); if (alCambiar) alCambiar(ta.value); }
+  ta.addEventListener('input', sync);
+  ta.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); alCorrer(); }
+    else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insertar('  '); }
+  });
+  function insertar(txt) {
+    var a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+    var hueco = v.indexOf('___');          // si hay un ___ y no hay selección, se rellena ese primero
+    if (a === b && hueco >= 0 && txt.trim()) { a = hueco; b = hueco + 3; }
+    ta.value = v.slice(0, a) + txt + v.slice(b); ta.selectionStart = ta.selectionEnd = a + txt.length; ta.focus(); sync();
+  }
+  var chips = ['SELECT', 'FROM', 'juegos', 'WHERE', 'AND', '=', '<', '>', "''", 'ORDER BY', 'DESC', 'LIMIT', 'COUNT(*)', 'GROUP BY', '*', ',', '(', ')', 'LIKE', "'%%'", 'AS', 'JOIN', 'ON'];
+  var c = document.getElementById(chipsId);
+  c.innerHTML = chips.map(function (x) { return '<button>' + esc(x) + '</button>'; }).join('');
+  c.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { var t = e.target.textContent; insertar(/^[,()*=<>]$/.test(t) ? t + ' ' : t + ' '); } });
+  return { get: function () { return ta.value; }, set: function (v) { ta.value = v; sync(); }, insertar: insertar, foco: function () { ta.focus(); } };
+}
+
+/* ── Esquema ── */
+var COLS = {
+  juegos: [['appid', 'id del juego en Steam'], ['nombre', 'texto'], ['lanzamiento', 'fecha AAAA-MM-DD'], ['anio', 'año de lanzamiento'], ['desarrollador', 'quién lo hizo'], ['editor', 'quién lo publicó'], ['edad_minima', 'edad mínima'], ['precio', 'en libras (£)'], ['positivas', 'reseñas positivas'], ['negativas', 'reseñas negativas'], ['horas_promedio', 'horas jugadas en promedio'], ['duenos_min', 'dueños (mínimo estimado)'], ['duenos_max', 'dueños (máximo estimado)'], ['logros', 'cantidad de logros'], ['windows', '1 = sí, 0 = no'], ['mac', '1 = sí, 0 = no'], ['linux', '1 = sí, 0 = no']],
+  generos: [['appid', 'une con juegos'], ['genero', 'Action, RPG, Indie…']],
+  etiquetas: [['appid', 'une con juegos'], ['etiqueta', 'etiquetas de la comunidad']]
+};
+function pintarEsquema(id, ed, abiertas) {
+  var h = '<h4>Tablas · tocá para insertar</h4>';
+  Object.keys(COLS).forEach(function (t) {
+    h += '<details class="tb"' + (abiertas.indexOf(t) >= 0 ? ' open' : '') + '><summary>' + t + '</summary>';
+    h += '<ul>' + COLS[t].map(function (c) { return '<li data-c="' + c[0] + '"><b>' + c[0] + '</b><span>' + c[1] + '</span></li>'; }).join('') + '</ul></details>';
+  });
+  var el = document.getElementById(id); el.innerHTML = h;
+  el.onclick = function (e) { var li = e.target.closest('li'); if (li) ed.insertar(li.dataset.c); else { var s = e.target.closest('summary'); if (s && e.detail === 2) ed.insertar(s.textContent); } };
+}
+
+/* ── Tabla de resultados ── */
+function pintarTabla(destId, out, extra) {
+  var el = document.getElementById(destId);
+  if (!out.r) { el.innerHTML = '<div class="resinfo">Sin filas · ' + out.ms.toFixed(0) + ' ms</div>'; return; }
+  var r = out.r, max = 200, h = '<div class="resinfo">' + r.values.length.toLocaleString('es-AR') + (r.values.length === 1 ? ' fila' : ' filas') + ' · ' + out.ms.toFixed(0) + ' ms' + (r.values.length > max ? ' · muestro las primeras ' + max : '') + (extra || '') + '</div><div class="tabla"><table><thead><tr>' + r.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  r.values.slice(0, max).forEach(function (f) {
+    h += '<tr>' + f.map(function (v) { return v === null ? '<td class="nulo">vacío</td>' : typeof v === 'number' ? '<td class="num">' + (Number.isInteger(v) ? v : Math.round(v * 100) / 100).toLocaleString('es-AR') + '</td>' : '<td title="' + esc(v) + '">' + esc(v) + '</td>'; }).join('') + '</tr>';
+  });
+  el.innerHTML = h + '</tbody></table></div>';
+}
+function fb(id, cls, html) { var el = document.getElementById(id); el.className = 'feedback ' + (cls ? 'on ' + cls : ''); el.innerHTML = html || ''; }
+
+/* ── Progreso visible ── */
+function siguiente() { for (var i = 0; i < MISIONES.length; i++) if (!st.hechas[MISIONES[i].id]) return MISIONES[i]; return null; }
+function nivelDesbloqueado(n) { return n === 1 || MISIONES.filter(function (m) { return m.nivel === n - 1; }).some(function (m) { return st.hechas[m.id]; }); }
+function esSabado() { return new Date().getDay() === 6; }
+function pintarBarra() {
+  var nv = Motor.nivelDe(st.xp), a = Motor.xpParaNivel(nv), b = Motor.xpParaNivel(nv + 1);
+  $('#nvnum').style.setProperty('--p', Math.round((st.xp - a) * 100 / (b - a)));
+  $('#nvnum b').textContent = nv;
+  $('#nvtx').innerHTML = '<strong>' + Motor.titulo(nv) + '</strong>' + st.xp + ' / ' + b + ' XP';
+  var r = Motor.racha(st.semanas, new Date());
+  $('#racha').textContent = r ? '🔥 ' + r + (r === 1 ? ' semana' : ' semanas') : '';
+  $('#sabado').hidden = !esSabado();
+}
+function pintarMapa() {
+  var h = '';
+  NIVELES.forEach(function (nv) {
+    var ms = MISIONES.filter(function (m) { return m.nivel === nv.n; }), hechas = ms.filter(function (m) { return st.hechas[m.id]; }).length, ok = nivelDesbloqueado(nv.n);
+    h += '<div class="card nivel' + (ok ? '' : ' bloq') + '"><h3><span>' + nv.n + ' · ' + nv.nombre + '</span><span class="muted" style="font-weight:500;font-size:13px">' + hechas + '/' + ms.length + '</span></h3><div class="tema">' + nv.tema + '</div><div class="mis">';
+    ms.forEach(function (m) {
+      var hc = st.hechas[m.id];
+      h += '<button class="mi' + (hc ? ' hecha' : '') + (m.jefe ? ' jefe' : '') + '" data-m="' + m.id + '"' + (ok ? '' : ' disabled') + '><span class="est">' + (hc ? '✓' : m.jefe ? '★' : ok ? '' : '🔒') + '</span><span>' + esc(m.titulo) + '</span><span class="xp">' + (hc ? '+' + hc.xp + ' XP' : Motor.xpMision(m) + ' XP') + '</span></button>';
+    });
+    h += '</div></div>';
+  });
+  $('#niveles').innerHTML = h;
+  var sig = siguiente(), total = Object.keys(st.hechas).length;
+  $('#btnSeguir').textContent = sig ? (total ? '▶ Seguir: ' + sig.titulo : '▶ Empezar') : '🧪 Ir al Laboratorio';
+  if (total) { $('#heroTit').textContent = sig ? 'Próxima: ' + sig.titulo : '¡Vaciaste el cofre!'; $('#heroSub').textContent = total + ' de ' + MISIONES.length + ' misiones · ' + (esSabado() ? 'hoy es sábado: XP doble ☕' : 'cuando tengas 5 minutos'); }
+}
+
+/* ── Misión ── */
+var actual = null, ed1, ed2;
+function abrirMision(id) {
+  var m = MISIONES.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+  actual = m; m._pistas = 0;
+  var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
+  $('#enunciado').innerHTML = '<span class="etq">' + (m.jefe ? '★ Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · ✓ hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"' + (hc ? '' : ' open') + '><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
+  ed1.set(st.codigo[m.id] || m.base);
+  $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = '';
+  $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
+  pintarEsquema('esquema', ed1, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
+  ir('mision'); window.scrollTo(0, 0);
+}
+function ejecutarMision() {
+  var m = actual, sql = ed1.get().trim(); if (!sql) return;
+  if (/___/.test(sql)) { fb('fb1', 'info', 'Todavía hay un <code>___</code> para completar. Tocá ahí y escribí lo que falta.'); return; }
+  var out;
+  try { out = correr(sql); } catch (e) { st.errores = (st.errores || 0) + 1; guardar(); chequearLogros(); fb('fb1', 'mal', esc(Motor.errorAmable(e.message))); $('#res1').innerHTML = ''; return; }
+  huevo(sql, out);
+  pintarTabla('res1', out);
+  var c = Motor.corregir(m, out.r, esperado(m));
+  if (!c.ok) { fb('fb1', 'info', esc(c.msg)); return; }
+  fb('fb1');
+  ganar(m, out.r);
+}
+function ganar(m, r) {
+  var previa = st.hechas[m.id], base = Motor.xpMision(m), xp = 0;
+  if (!previa) {
+    xp = base; if (m._sol) xp = Math.ceil(base / 2); if (esSabado()) xp *= 2;
+    var nvAntes = Motor.nivelDe(st.xp);
+    st.xp += xp; st.hechas[m.id] = { xp: xp, pistas: m._pistas || 0, sol: !!m._sol, fecha: Date.now() };
+    var sem = Motor.semana(new Date()); if (st.semanas.indexOf(sem) < 0) st.semanas.push(sem);
+    guardar();
+    var subio = Motor.nivelDe(st.xp) > nvAntes;
+  }
+  var nuevos = chequearLogros(true), sig = siguiente();
+  var h = '<div style="font-size:13px;color:var(--ok);font-weight:700;letter-spacing:.6px">' + (previa ? 'MISIÓN REPETIDA' : 'MISIÓN CUMPLIDA') + '</div><h2>' + esc(m.titulo) + '</h2>';
+  if (xp) h += '<div class="xpgana">+' + xp + ' XP</div><div class="muted" style="font-size:13px">' + (esSabado() ? 'XP doble de sábado ☕ · ' : '') + (m._sol ? 'mitad por mirar la solución, igual suma' : m._pistas ? 'con ' + m._pistas + (m._pistas === 1 ? ' pista' : ' pistas') : 'sin ayuda 🎯') + '</div>';
+  if (subio) h += '<div class="nuevo-logro">⬆️ Subiste a nivel ' + Motor.nivelDe(st.xp) + ': <b>' + Motor.titulo(Motor.nivelDe(st.xp)) + '</b></div>';
+  h += lootHtml(r);
+  nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + l.ico + ' Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</div>'; });
+  h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-sig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-cerrar>Ver mi resultado</button><button class="btn" data-mapa>Mapa</button></div>';
+  premio(h, !previa);
+  pintarBarra(); pintarMapa(); avisoActualizar();
+}
+function lootHtml(r) {
+  if (!r) return '';
+  var ia = r.columns.indexOf('appid'), inom = r.columns.findIndex(function (c) { return /nombre$/.test(c); }), ids = [];
+  r.values.slice(0, 12).forEach(function (f) {
+    if (ids.length >= 3) return;
+    var id = ia >= 0 ? f[ia] : null;
+    if (id === null && inom >= 0) { try { var q = db.exec('SELECT appid FROM juegos WHERE nombre = ? LIMIT 1', [f[inom]]); id = q.length ? q[0].values[0][0] : null; } catch (e) {} }
+    if (id !== null && ids.indexOf(id) < 0) ids.push(id);
+  });
+  if (!ids.length) return '';
+  return '<div class="muted" style="font-size:13px;margin-top:14px">Tu botín</div><div class="loot">' + ids.map(function (id) {
+    var n = db.exec('SELECT nombre FROM juegos WHERE appid = ?', [id]); n = n.length ? n[0].values[0][0] : '#' + id;
+    return '<a href="https://store.steampowered.com/app/' + id + '/" target="_blank" rel="noopener"><img alt="" loading="lazy" src="https://cdn.akamai.steamstatic.com/steam/apps/' + id + '/header.jpg" onerror="this.style.visibility=\'hidden\'"><span>' + esc(n) + '</span></a>';
+  }).join('') + '</div>';
+}
+function premio(html, chispas) {
+  var p = $('#premio'); p.innerHTML = html;
+  if (chispas && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (var i = 0; i < 28; i++) { var s = document.createElement('i'); s.className = 'chispa'; s.style.left = Math.random() * 100 + '%'; s.style.background = ['#f2b84b', '#ffd98a', '#57d39a', '#7aa7ff', '#c792ea'][i % 5]; s.style.animationDelay = Math.random() * .5 + 's'; p.appendChild(s); }
+  $('#capa').classList.add('on');
+}
+$('#capa').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.dataset.sig) { cerrarPremio(); abrirMision(t.dataset.sig); }
+  else if (t.hasAttribute('data-mapa')) { cerrarPremio(); ir('mapa'); }
+  else if (t.hasAttribute('data-cerrar') || t === e.currentTarget) cerrarPremio();
+});
+function cerrarPremio() { $('#capa').classList.remove('on'); }
+function chequearLogros(silencioso) {
+  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date());
+  nuevos.forEach(function (id) { st.logros[id] = Date.now(); });
+  if (nuevos.length) { guardar(); if (!silencioso) nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; toast(l.ico + ' Logro: ' + l.nombre); }); }
+  return nuevos;
+}
+
+/* 🥚 Huevo: quien mira sqlite_master encuentra una tabla que no está en el mapa. */
+function huevo(sql, out) {
+  if (/sqlite_(master|schema)/i.test(sql)) st.vioMaster = 1;
+  if (/cofre_secreto/i.test(sql) && st.vioMaster && !st.logros.arqueo && out.r) {
+    st.logros.arqueo = Date.now(); st.xp += 50; guardar(); pintarBarra();
+    setTimeout(function () { premio('<div class="xpgana">🏺 +50 XP</div><h2>Arqueólogo</h2><p class="muted">' + esc(out.r.values[0][0]) + '</p><div class="acciones" style="justify-content:center"><button class="btn oro" data-cerrar>Seguir</button></div>', true); }, 300);
+  }
+}
+
+/* ── Laboratorio ── */
+function ejecutarLab() {
+  var sql = ed2.get().trim(); if (!sql) return;
+  st.codigoLab = ed2.get(); st.lab = (st.lab || 0) + 1;
+  var out;
+  try { out = correr(sql); } catch (e) { st.errores = (st.errores || 0) + 1; guardar(); chequearLogros(); fb('fb2', 'mal', esc(Motor.errorAmable(e.message))); $('#res2').innerHTML = ''; return; }
+  guardar(); chequearLogros(); fb('fb2'); huevo(sql, out); pintarTabla('res2', out);
+}
+
+/* ── Logros ── */
+function pintarLogros() {
+  var hc = Object.keys(st.hechas), r = Motor.racha(st.semanas, new Date());
+  $('#stats').innerHTML = [[st.xp, 'XP'], [Motor.nivelDe(st.xp), 'nivel · ' + Motor.titulo(Motor.nivelDe(st.xp))], [hc.length + '/' + MISIONES.length, 'misiones'], [r, r === 1 ? 'semana de racha' : 'semanas de racha']].map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
+  $('#logros').innerHTML = Motor.LOGROS.filter(function (l) { return !l.oculto || st.logros[l.id]; }).map(function (l) {
+    var ok = st.logros[l.id], nom = l.id === 'arqueo' ? 'Arqueólogo' : l.nombre, desc = l.id === 'arqueo' ? 'Miraste debajo del piso.' : l.desc;
+    return '<div class="card logro' + (ok ? '' : ' no') + '"><div class="l-ico">' + l.ico + '</div><div><b>' + nom + '</b><small>' + desc + (ok ? ' · ' + new Date(ok).toLocaleDateString('es-AR') : '') + '</small></div></div>';
+  }).join('');
+}
+
+/* ── Navegación ── */
+function ir(v) {
+  document.querySelectorAll('.vista').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'mision' && b.dataset.v === 'mapa')); });
+  if (v === 'mapa') pintarMapa();
+  if (v === 'logros') pintarLogros();
+  if (v === 'ajustes') pintarAjustes();
+  if (v === 'lab') setTimeout(function () { ed2.foco(); }, 50);
+}
+$('#nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ir(b.dataset.v); });
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+$('#niveles').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b && !b.disabled) abrirMision(b.dataset.m); });
+$('#btnSeguir').onclick = function () { var s = siguiente(); s ? abrirMision(s.id) : ir('lab'); };
+$('#volver').onclick = function () { ir('mapa'); };
+$('#btnAjustes').onclick = function () { ir('ajustes'); };
+$('#btnRun').onclick = ejecutarMision;
+$('#btnRun2').onclick = ejecutarLab;
+$('#btnBase').onclick = function () { ed1.set(actual.base); delete st.codigo[actual.id]; guardar(); fb('fb1'); $('#res1').innerHTML = ''; ed1.foco(); };
+$('#btnPista').onclick = function () {
+  var m = actual; if (m._pistas >= m.pistas.length) return;
+  $('#pistas').insertAdjacentHTML('beforeend', '<div class="pista">💡 ' + esc(m.pistas[m._pistas]) + '</div>'); m._pistas++;
+  $('#btnPista').disabled = m._pistas >= m.pistas.length;
+};
+$('#btnSol').onclick = function () {
+  var m = actual; if (!m.sol) return;
+  if (!st.hechas[m.id]) m._sol = true;
+  ed1.set(m.sol.replace(/ (FROM|WHERE|ORDER BY|GROUP BY|HAVING|LIMIT|JOIN) /g, '\n$1 '));
+  fb('fb1', 'info', 'Esta es una forma de resolverla. Leela, tocá Ejecutar y sumás la mitad del XP. Sin culpa: mirar soluciones también es aprender.');
+};
+$('#btnReset').onclick = function () { abrirBase(); MISIONES.forEach(function (m) { delete m._e; }); fb('fb2', 'info', 'Base reiniciada: está como nueva.'); };
+function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 3200); }
+
+/* ── Ajustes: instalar, avisos, código de progreso ── */
+var instalarEv = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalarEv = e; $('#cardInstalar').hidden = false; });
+$('#btnInstalar').onclick = function () { if (instalarEv) { instalarEv.prompt(); instalarEv = null; $('#cardInstalar').hidden = true; } };
+function codigoProgreso() { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, xp: st.xp, hechas: st.hechas, logros: st.logros, semanas: st.semanas, errores: st.errores || 0, lab: st.lab || 0 })))); }
+function pintarAjustes() { $('#codigoSalida').value = codigoProgreso(); avisoPintar(); }
+$('#btnCopiar').onclick = function () { var t = $('#codigoSalida'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { toast('Código copiado'); }, function () { document.execCommand('copy'); toast('Código copiado'); }); };
+$('#btnPegar').onclick = function () {
+  var o; try { o = JSON.parse(decodeURIComponent(escape(atob($('#codigoEntrada').value.trim())))); } catch (e) { toast('Ese código no se entiende. Copialo entero.'); return; }
+  Object.keys(o.hechas || {}).forEach(function (k) { if (!st.hechas[k]) st.hechas[k] = o.hechas[k]; });
+  Object.keys(o.logros || {}).forEach(function (k) { if (!st.logros[k]) st.logros[k] = o.logros[k]; });
+  (o.semanas || []).forEach(function (s) { if (st.semanas.indexOf(s) < 0) st.semanas.push(s); });
+  st.xp = Math.max(st.xp, Object.keys(st.hechas).reduce(function (a, k) { return a + (st.hechas[k].xp || 0); }, 0) + (st.logros.arqueo ? 50 : 0), o.xp || 0);
+  st.errores = Math.max(st.errores || 0, o.errores || 0); st.lab = Math.max(st.lab || 0, o.lab || 0);
+  guardar(); pintarBarra(); pintarAjustes(); $('#codigoEntrada').value = ''; toast('Progreso unido ✓');
+};
+$('#btnBorrar').onclick = function () { $('#borrarConf').hidden = false; };
+$('#btnBorrarSi').onclick = function () { localStorage.removeItem(CLAVE); location.reload(); };
+
+function b64uBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s + '='.repeat((4 - s.length % 4) % 4)), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+function pushSoportado() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+async function miSub() { try { var r = await navigator.serviceWorker.getRegistration(); return r ? await r.pushManager.getSubscription() : null; } catch (e) { return null; } }
+async function avisoPintar() {
+  var b = $('#btnAviso'), est = $('#avisoEstado'), s = await miSub();
+  if (!PUSH_URL) { b.disabled = true; est.textContent = 'Todavía falta conectar el servicio de avisos (Cloudflare).'; return; }
+  if (!pushSoportado()) { b.disabled = true; est.textContent = 'Este navegador no permite avisos. En iPhone: agregá Elevate a la pantalla de inicio y abrilo desde ahí.'; return; }
+  b.disabled = false; b.textContent = s ? 'Desactivar' : 'Activar'; $('#btnProbar').hidden = !s;
+  est.textContent = s ? '✓ Activado en este dispositivo. Sábados 10:00.' : Notification.permission === 'denied' ? 'Los avisos están bloqueados para Elevate en este navegador: habilitalos desde el candado de la barra de direcciones.' : '';
+}
+$('#btnAviso').onclick = async function () {
+  var b = this; b.disabled = true;
+  try {
+    var s = await miSub();
+    if (s) { await fetch(PUSH_URL + '/baja', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint }) }).catch(function () {}); await s.unsubscribe(); toast('Avisos desactivados'); }
+    else {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Sin permiso para avisos.');
+      var pub = (await (await fetch(PUSH_URL + '/publica')).json()).publica;
+      var reg = await navigator.serviceWorker.ready;
+      s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(pub) });
+      await avisoActualizar(s); toast('🔔 Listo: te aviso los sábados a las 10');
+    }
+  } catch (e) { toast(e.message || 'No se pudo activar'); }
+  avisoPintar();
+};
+$('#btnProbar').onclick = async function () {
+  var s = await miSub(); if (!s) return;
+  var r = await fetch(PUSH_URL + '/prueba', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint }) }).then(function (x) { return x.json(); }).catch(function () { return {}; });
+  toast(r.ok ? 'Enviado: debería llegar en unos segundos' : (r.error === 'espera' ? 'Esperá un minuto entre pruebas' : 'No se pudo mandar'));
+};
+/** Le cuenta al Worker cuál es tu próxima misión, para que el aviso del sábado la nombre. */
+async function avisoActualizar(sub) {
+  if (!PUSH_URL) return;
+  var s = sub || await miSub(); if (!s) return;
+  var sig = siguiente();
+  return fetch(PUSH_URL + '/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: s.toJSON(), proxima: sig ? sig.titulo : '', hechas: Object.keys(st.hechas).length }) }).catch(function () {});
+}
+
+/* ── Arranque ── */
+(async function () {
+  try {
+    var wasm = await bytesDe('wasm64');
+    SQL = await initSqlJs({ wasmBinary: wasm });
+    dbBytes = await bytesDe('db64', true);
+    abrirBase();
+  } catch (e) { $('#cargaTx').textContent = 'No pude abrir el cofre: ' + e.message + '. Probá con Chrome o Edge actualizados.'; return; }
+  ed1 = Editor('ed1', 'chips1', ejecutarMision, function (v) { if (actual) { st.codigo[actual.id] = v; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } });
+  ed2 = Editor('ed2', 'chips2', ejecutarLab);
+  ed2.set(st.codigoLab || "-- Probá lo que quieras. Ejemplo:\nSELECT nombre, precio, positivas\nFROM juegos\nWHERE nombre LIKE '%portal%'\nORDER BY positivas DESC");
+  pintarEsquema('esquema2', ed2, ['juegos', 'generos', 'etiquetas']);
+  pintarBarra(); pintarMapa();
+  $('#cargando').remove();
+  var q = new URLSearchParams(location.search);
+  if (q.get('m') === 'sig') { var s = siguiente(); if (s) abrirMision(s.id); }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

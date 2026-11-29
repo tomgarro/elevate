@@ -1,0 +1,7 @@
+# Easter eggs
+
+## v1.0.0 · La tabla que no figura en el mapa
+- **Qué es:** la base tiene una tabla `cofre_secreto` que no aparece en el panel de tablas.
+- **Cómo se activa:** en el Laboratorio (o en una misión), consultar `sqlite_master` (por ejemplo `SELECT name FROM sqlite_master`) y después `SELECT * FROM cofre_secreto`. Da +50 XP y el logro oculto «Arqueólogo».
+- **Por qué:** `sqlite_master` (en otros motores, `information_schema`) es una habilidad real: mirar qué hay en una base que no conocés.
+- **Cómo se apaga:** borrar en `src/app.html` las líneas marcadas con 🥚 (la creación de la tabla en `abrirBase` y la función `huevo`) y correr `python3 build.py`.
