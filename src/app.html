@@ -161,6 +161,7 @@ td.nulo{color:var(--tx3);font-style:italic}
 .capa.on{display:flex}
 .premio{width:min(540px,100%);text-align:center;padding:34px 28px 26px;position:relative;overflow:hidden;animation:sube .35s ease-out;background:var(--s1);border-color:var(--line2)}
 @keyframes sube{from{transform:translateY(14px);opacity:0}}
+.premio.dentro{width:100%;margin-top:18px}
 .premio .marca{position:relative;width:76px;height:76px;margin:0 auto 14px;color:var(--w)}
 .premio .marca svg{width:100%;height:100%;position:relative}
 .premio .marca::before,.premio .marca::after{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.35);border-radius:50%;animation:onda 1.8s ease-out infinite}
@@ -254,6 +255,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
         <div id="pistas"></div>
         <div class="feedback" id="fb1"></div>
         <div class="res" id="res1"></div>
+        <div id="ganaste"></div>
       </div>
     </div>
   </section>
@@ -524,7 +526,7 @@ function pintarTabla(destId, out, extra) {
   if (!out.r) { el.innerHTML = '<div class="resinfo">Sin filas · ' + out.ms.toFixed(0) + ' ms</div>'; return; }
   var r = out.r, max = 200, h = '<div class="resinfo">' + r.values.length.toLocaleString('es-AR') + (r.values.length === 1 ? ' fila' : ' filas') + ' · ' + out.ms.toFixed(0) + ' ms' + (r.values.length > max ? ' · muestro las primeras ' + max : '') + (extra || '') + '</div><div class="tabla"><table><thead><tr>' + r.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
   r.values.slice(0, max).forEach(function (f) {
-    h += '<tr>' + f.map(function (v) { return v === null ? '<td class="nulo">vacío</td>' : typeof v === 'number' ? '<td class="num">' + (Number.isInteger(v) ? v : Math.round(v * 100) / 100).toLocaleString('es-AR') + '</td>' : '<td title="' + esc(v) + '">' + esc(v) + '</td>'; }).join('') + '</tr>';
+    h += '<tr>' + f.map(function (v, ci) { return v === null ? '<td class="nulo">vacío</td>' : typeof v === 'number' ? '<td class="num">' + (/^(anio|appid|edad_minima)$/i.test(r.columns[ci]) ? v : (Number.isInteger(v) ? v : Math.round(v * 100) / 100).toLocaleString('es-AR')) + '</td>' : '<td title="' + esc(v) + '">' + esc(v) + '</td>'; }).join('') + '</tr>';
   });
   el.innerHTML = h + '</tbody></table></div>';
 }
@@ -567,13 +569,14 @@ function abrirMision(id) {
   var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
   $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
   if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
-  $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = '';
+  $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
   pintarEsquema('esquema', edM, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
   ir('mision'); window.scrollTo(0, 0);
 }
 function ejecutarMision() {
   var m = actual, sql = edM.get().trim(); if (!sql) return;
+  $('#ganaste').innerHTML = '';
   if (edM.modo === 'plantilla') { var v = edM.pl.vacios(); if (v.length) { edM.pl.marcar(v); fb('fb1', 'info', v.length === 1 ? 'Falta completar el campo marcado.' : 'Faltan completar los campos marcados.'); return; } }
   else if (/___/.test(sql)) { fb('fb1', 'info', 'Todavía hay un <code>___</code> para completar.'); return; }
   var out;
@@ -601,8 +604,8 @@ function ganar(m, r) {
   if (subio) h += '<div class="nuevo-logro">' + ic('arriba') + '<span>Subiste a nivel ' + Motor.nivelDe(st.xp) + ': <b>' + Motor.titulo(Motor.nivelDe(st.xp)) + '</b></span></div>';
   h += lootHtml(r);
   nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + ic(l.ico) + '<span>Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</span></div>'; });
-  h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-sig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-cerrar>Ver mi resultado</button><button class="btn" data-mapa>Mapa</button></div>';
-  premio(h, !previa);
+  h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-sig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-mapa>Mapa</button></div>';
+  ganaste(h);
   pintarBarra(); pintarMapa(); avisoActualizar(); sincronizar();
 }
 function lootHtml(r) {
@@ -620,6 +623,14 @@ function lootHtml(r) {
     return '<a href="https://store.steampowered.com/app/' + id + '/" target="_blank" rel="noopener"><img alt="" loading="lazy" src="https://cdn.akamai.steamstatic.com/steam/apps/' + id + '/header.jpg" onerror="this.style.visibility=\'hidden\'"><span>' + esc(n) + '</span></a>';
   }).join('') + '</div>';
 }
+function ganaste(h) {   // el premio aparece DEBAJO del resultado: primero ves tu consulta funcionando, vos decidís cuándo seguir
+  $('#ganaste').innerHTML = '<div class="card premio dentro">' + h + '</div>';
+  setTimeout(function () { $('#res1').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 60);
+}
+$('#ganaste').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-sig],[data-mapa]'); if (!t) return;
+  if (t.dataset.sig) abrirMision(t.dataset.sig); else ir('mapa');
+});
 function premio(html, chispas) {
   var p = $('#premio'); p.innerHTML = html;
   $('#capa').classList.add('on');
@@ -684,7 +695,7 @@ $('#volver').onclick = function () { ir('mapa'); };
 $('#btnAjustes').onclick = function () { ir('ajustes'); };
 $('#btnRun').onclick = ejecutarMision;
 $('#btnRun2').onclick = ejecutarLab;
-$('#btnBase').onclick = function () { delete st.libre[actual.id]; delete st.campos[actual.id]; guardar(); edM.usar('plantilla'); edM.pl.cargar(actual.base); fb('fb1'); $('#res1').innerHTML = ''; edM.pl.foco(); };
+$('#btnBase').onclick = function () { delete st.libre[actual.id]; delete st.campos[actual.id]; guardar(); edM.usar('plantilla'); edM.pl.cargar(actual.base); fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = ''; edM.pl.foco(); };
 $('#btnPista').onclick = function () {
   var m = actual; if (m._pistas >= m.pistas.length) return;
   $('#pistas').insertAdjacentHTML('beforeend', '<div class="pista">' + esc(m.pistas[m._pistas]) + '</div>'); m._pistas++;

@@ -18,8 +18,9 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pg.click('#btnSeguir');
   await pg.click('#btnRun'); ok(/Falta completar/.test(await pg.textContent('#fb1')), 'la misión 1 NO viene resuelta');
   await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT * FROM juegos LIMIT 10'); await pg.click('#btnRun');
-  await pg.waitForSelector('#capa.on'); ok(/\+10 XP/.test(await pg.textContent('#premio')), 'misión 1: +10 XP');
-  ok(/Primer botín/.test(await pg.textContent('#premio')), 'logro primer botín');
+  await pg.waitForSelector('#ganaste .premio'); ok(/\+10 XP/.test(await pg.textContent('#ganaste')), 'misión 1: +10 XP');
+  ok(await pg.isVisible('#res1 table') && await pg.isVisible('#v-mision') && await pg.evaluate(() => actual.id === 'm01'), 'al ganar NO avanza: te queda el resultado a la vista');
+  ok(/Primer botín/.test(await pg.textContent('#ganaste')), 'logro primer botín');
   await pg.screenshot({ path: SHOTS + '/2-premio.png' });
   await pg.click('[data-sig]');
   ok(/Solo lo que importa/.test(await pg.textContent('#enunciado')), 'pasa a la misión 2');
@@ -29,17 +30,17 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT nombre FROM juegos LIMIT 10'); await pg.click('#btnRun');
   ok(/precio/.test(await pg.textContent('#fb1')), 'dice qué columna falta');
   await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT nombre, precio\nFROM juegos\nLIMIT 10'); await pg.keyboard.press('Control+Enter');
-  await pg.waitForSelector('#capa.on'); ok(true, 'Ctrl+Enter resuelve la misión 2');
+  await pg.waitForSelector('#ganaste .premio'); ok(true, 'Ctrl+Enter resuelve la misión 2');
   await pg.screenshot({ path: SHOTS + '/3-premio2.png' });
-  await pg.click('[data-cerrar]');
+  
   // jefe de £5 (nivel 4) directo: el nivel se habilita al hacer una de nivel 3; marcamos progreso real resolviendo las previas
   const res = { m03: 'SELECT COUNT(*) FROM juegos', m04: 'SELECT nombre FROM juegos WHERE precio = 0', m09: 'SELECT nombre, positivas FROM juegos ORDER BY positivas DESC LIMIT 10',
     m15: 'SELECT nombre, precio, ROUND(positivas * 100.0 / (positivas + negativas), 1) AS pct\nFROM juegos\nWHERE precio < 5 AND positivas + negativas >= 1000\nORDER BY pct DESC\nLIMIT 10' };
   for (const id of Object.keys(res)) {
     await pg.click('#volver'); await pg.click('[data-m="' + id + '"]'); await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, res[id]); await pg.click('#btnRun');
-    await pg.waitForSelector('#capa.on', { timeout: 5000 }).catch(() => {}); ok(await pg.isVisible('#capa.on'), 'resuelve ' + id);
-    if (id === 'm15') { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/4-jefe.png' }); ok(/Cazador de joyas/.test(await pg.textContent('#premio')), 'logro del jefe'); ok(await pg.locator('.loot a').count() === 3, 'tres cartas de botín aunque no carguen las imágenes'); }
-    await pg.click('[data-cerrar]');
+    await pg.waitForSelector('#ganaste .premio', { timeout: 5000 }).catch(() => {}); ok(await pg.isVisible('#ganaste .premio'), 'resuelve ' + id);
+    if (id === 'm15') { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/4-jefe.png' }); ok(/Cazador de joyas/.test(await pg.textContent('#ganaste')), 'logro del jefe'); ok(await pg.locator('.loot a').count() === 3, 'tres cartas de botín aunque no carguen las imágenes'); }
+    
   }
   await pg.screenshot({ path: SHOTS + '/5-tabla.png', fullPage: false });
   // laboratorio + huevo
@@ -75,7 +76,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   ok(await pm.isVisible('#chips1'), 'chips de SQL en el celu');
   await pm.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
   ok(/LIMIT 10/.test(await pm.inputValue('#ed1 textarea')), 'chip inserta LIMIT');
-  await pm.click('#btnRun'); await pm.waitForSelector('#capa.on'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
+  await pm.click('#btnRun'); await pm.waitForSelector('#ganaste .premio'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
   // huecos: texto fijo no editable, campos editables que vuelven a ser campo si se vacían
   await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => { delete st.libre.m02; delete st.campos.m02; }); await pg.click('[data-m="m02"]'); await pg.waitForTimeout(150);
   ok(await pg.locator('#plant .campo').count() === 2, 'm02: dos campos editables');
@@ -103,7 +104,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   const xpPC = await pg.evaluate(() => st.xp), xpCel = await pgS.evaluate(() => st.xp);
   ok(xpCel === xpPC && xpPC > 0, 'el celu trae el mismo XP que la PC (' + xpCel + ')');
   await pgS.click('#nav [data-v="mapa"]'); await pgS.click('.mi:not(.hecha):not(:disabled)'); const idm = await pgS.evaluate(() => actual.id);
-  await pgS.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#capa.on'); await pgS.waitForTimeout(400);
+  await pgS.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#ganaste .premio'); await pgS.waitForTimeout(400);
   await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
   ok(await pg.evaluate((i) => !!st.hechas[i], idm), 'lo que hace el celu aparece en la PC: ' + idm);
   errs.splice(0, errs.length, ...errs.filter((e) => !/ERR_FAILED|net::|Failed to load resource/.test(e)));
