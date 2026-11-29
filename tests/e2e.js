@@ -16,19 +16,19 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   ok(await pg.locator('.mi').count() === 26, '26 misiones en el mapa');
   await pg.screenshot({ path: SHOTS + '/1-mapa.png' });
   await pg.click('#btnSeguir');
-  await pg.click('#btnRun'); ok(/___/.test(await pg.textContent('#fb1')), 'la misión 1 NO viene resuelta');
-  await pg.fill('#ed1 textarea', 'SELECT * FROM juegos LIMIT 10'); await pg.click('#btnRun');
+  await pg.click('#btnRun'); ok(/Falta completar/.test(await pg.textContent('#fb1')), 'la misión 1 NO viene resuelta');
+  await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT * FROM juegos LIMIT 10'); await pg.click('#btnRun');
   await pg.waitForSelector('#capa.on'); ok(/\+10 XP/.test(await pg.textContent('#premio')), 'misión 1: +10 XP');
   ok(/Primer botín/.test(await pg.textContent('#premio')), 'logro primer botín');
   await pg.screenshot({ path: SHOTS + '/2-premio.png' });
   await pg.click('[data-sig]');
   ok(/Solo lo que importa/.test(await pg.textContent('#enunciado')), 'pasa a la misión 2');
-  await pg.click('#btnRun'); ok(/___/.test(await pg.textContent('#fb1')), 'avisa del ___ sin ejecutar');
-  await pg.fill('#ed1 textarea', 'SELECT nombre, precios FROM juegos LIMIT 10'); await pg.click('#btnRun');
+  await pg.click('#btnRun'); ok(/Falta|___/.test(await pg.textContent('#fb1')), 'avisa del ___ sin ejecutar');
+  await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT nombre, precios FROM juegos LIMIT 10'); await pg.click('#btnRun');
   ok(/No existe la columna «precios»/.test(await pg.textContent('#fb1')), 'error amable');
-  await pg.fill('#ed1 textarea', 'SELECT nombre FROM juegos LIMIT 10'); await pg.click('#btnRun');
+  await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT nombre FROM juegos LIMIT 10'); await pg.click('#btnRun');
   ok(/precio/.test(await pg.textContent('#fb1')), 'dice qué columna falta');
-  await pg.fill('#ed1 textarea', 'SELECT nombre, precio\nFROM juegos\nLIMIT 10'); await pg.keyboard.press('Control+Enter');
+  await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT nombre, precio\nFROM juegos\nLIMIT 10'); await pg.keyboard.press('Control+Enter');
   await pg.waitForSelector('#capa.on'); ok(true, 'Ctrl+Enter resuelve la misión 2');
   await pg.screenshot({ path: SHOTS + '/3-premio2.png' });
   await pg.click('[data-cerrar]');
@@ -36,7 +36,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   const res = { m03: 'SELECT COUNT(*) FROM juegos', m04: 'SELECT nombre FROM juegos WHERE precio = 0', m09: 'SELECT nombre, positivas FROM juegos ORDER BY positivas DESC LIMIT 10',
     m15: 'SELECT nombre, precio, ROUND(positivas * 100.0 / (positivas + negativas), 1) AS pct\nFROM juegos\nWHERE precio < 5 AND positivas + negativas >= 1000\nORDER BY pct DESC\nLIMIT 10' };
   for (const id of Object.keys(res)) {
-    await pg.click('#volver'); await pg.click('[data-m="' + id + '"]'); await pg.fill('#ed1 textarea', res[id]); await pg.click('#btnRun');
+    await pg.click('#volver'); await pg.click('[data-m="' + id + '"]'); await pg.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, res[id]); await pg.click('#btnRun');
     await pg.waitForSelector('#capa.on', { timeout: 5000 }).catch(() => {}); ok(await pg.isVisible('#capa.on'), 'resuelve ' + id);
     if (id === 'm15') { await pg.waitForTimeout(700); await pg.screenshot({ path: SHOTS + '/4-jefe.png' }); ok(/Cazador de joyas/.test(await pg.textContent('#premio')), 'logro del jefe'); ok(await pg.locator('.loot a').count() === 3, 'tres cartas de botín aunque no carguen las imágenes'); }
     await pg.click('[data-cerrar]');
@@ -73,17 +73,23 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pm.screenshot({ path: SHOTS + '/9-celu-mapa.png' });
   await pm.click('#btnSeguir'); await pm.screenshot({ path: SHOTS + '/10-celu-mision.png' });
   ok(await pm.isVisible('#chips1'), 'chips de SQL en el celu');
-  await pm.fill('#ed1 textarea', 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
+  await pm.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, 'SELECT * FROM juegos '); await pm.click('#chips1 button:text-is("LIMIT")'); await pm.keyboard.type('10');
   ok(/LIMIT 10/.test(await pm.inputValue('#ed1 textarea')), 'chip inserta LIMIT');
   await pm.click('#btnRun'); await pm.waitForSelector('#capa.on'); await pm.screenshot({ path: SHOTS + '/11-celu-premio.png' });
-  // huecos ___: quedan seleccionados, se escribe encima y Tab salta al siguiente
-  await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => { delete st.codigo.m02; }); await pg.click('[data-m="m02"]'); await pg.waitForTimeout(150);
-  const selH = () => pg.evaluate(() => { var t = document.querySelector('#ed1 textarea'); return t.value.slice(t.selectionStart, t.selectionEnd); });
-  ok(await selH() === '___', 'al abrir, el primer ___ queda seleccionado');
-  await pg.keyboard.type('nombre'); ok((await pg.inputValue('#ed1 textarea')).startsWith('SELECT nombre, ___'), 'escribir reemplaza el hueco sin borrar nada: ' + JSON.stringify(await pg.inputValue('#ed1 textarea')));
-  await pg.keyboard.press('Tab'); ok(await selH() === '___', 'Tab salta al siguiente hueco'); await pg.keyboard.type('precio');
-  ok(await pg.inputValue('#ed1 textarea') === 'SELECT nombre, precio\nFROM juegos\nLIMIT 10', 'consulta completa sin tocar nada a mano');
-  await pg.fill('#ed1 textarea', 'SELECT ___ FROM juegos'); await pg.click('#ed1 textarea', { position: { x: 60, y: 22 } }); 
+  // huecos: texto fijo no editable, campos editables que vuelven a ser campo si se vacían
+  await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => { delete st.libre.m02; delete st.campos.m02; }); await pg.click('[data-m="m02"]'); await pg.waitForTimeout(150);
+  ok(await pg.locator('#plant .campo').count() === 2, 'm02: dos campos editables');
+  ok(await pg.evaluate(() => document.activeElement === document.querySelector('#plant .campo')), 'al abrir, el primer campo tiene el foco');
+  await pg.keyboard.type('nombre'); await pg.keyboard.press('Backspace'); for (let i = 0; i < 5; i++) await pg.keyboard.press('Backspace');
+  ok(await pg.evaluate(() => document.querySelector('#plant .campo').textContent === ''), 'borrar todo deja el campo vacío (sigue siendo campo)');
+  ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#plant .campo'), '::before').content.includes('___')), 'el campo vacío muestra su marca ___');
+  await pg.keyboard.press('Backspace'); await pg.keyboard.press('Backspace');
+  ok((await pg.evaluate(() => edM.pl.get())).startsWith('SELECT ___, ___\nFROM juegos'), 'el texto fijo no se puede borrar');
+  await pg.keyboard.type('nombre'); await pg.keyboard.press('Tab'); await pg.keyboard.type('precio');
+  ok(await pg.evaluate(() => edM.pl.get()) === 'SELECT nombre, precio\nFROM juegos\nLIMIT 10', 'se completa con Tab, sin borrar nada');
+  ok(await pg.evaluate(() => !!document.querySelector('#plant .k') && !!document.querySelector('#plant .col')), 'colores de sintaxis');
+  await pg.evaluate(() => { edM.pl.cargar(actual.base); }); await pg.click('#btnRun'); ok(await pg.locator('#plant .campo.falta').count() === 2, 'ejecutar con campos vacíos los marca');
+  ok(await pg.evaluate(() => !document.querySelector('details.aprende').open), '«Lo que necesitás saber» arranca cerrado');
   // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
   const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
   const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };
@@ -97,7 +103,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   const xpPC = await pg.evaluate(() => st.xp), xpCel = await pgS.evaluate(() => st.xp);
   ok(xpCel === xpPC && xpPC > 0, 'el celu trae el mismo XP que la PC (' + xpCel + ')');
   await pgS.click('#nav [data-v="mapa"]'); await pgS.click('.mi:not(.hecha):not(:disabled)'); const idm = await pgS.evaluate(() => actual.id);
-  await pgS.fill('#ed1 textarea', await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#capa.on'); await pgS.waitForTimeout(400);
+  await pgS.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#capa.on'); await pgS.waitForTimeout(400);
   await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
   ok(await pg.evaluate((i) => !!st.hechas[i], idm), 'lo que hace el celu aparece en la PC: ' + idm);
   errs.splice(0, errs.length, ...errs.filter((e) => !/ERR_FAILED|net::|Failed to load resource/.test(e)));

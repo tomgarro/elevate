@@ -100,6 +100,7 @@ details.aprende{margin-top:16px;border-top:1px solid var(--line);padding-top:12p
 details.aprende summary{cursor:pointer;font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);list-style:none}
 details.aprende summary::-webkit-details-marker{display:none}
 details.aprende summary::before{content:"+ ";}details.aprende[open] summary::before{content:"− "}
+details.aprende summary:hover{color:var(--tx2)}
 details.aprende p{font-size:15px}
 .editor{position:relative;margin-top:16px;border-radius:var(--r);border:1px solid var(--line);background:#050506;overflow:hidden;transition:border-color .15s}
 .editor:focus-within{border-color:var(--tx3)}
@@ -107,7 +108,17 @@ details.aprende p{font-size:15px}
 .editor pre{pointer-events:none;color:var(--tx2)}
 .editor textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:transparent;caret-color:var(--w);overflow:hidden}
 .editor textarea::selection{background:rgba(255,255,255,.3)}
-.k{color:var(--w);font-weight:500}.s{color:#c4c4c0}.nu{color:var(--tx2)}.f{color:var(--tx)}.hueco{background:rgba(255,255,255,.14);color:var(--w);border-radius:3px}
+.k{color:#c58af9;font-weight:500}.s{color:#81c995}.nu{color:#fdd663}.f{color:#8ab4f8}.col{color:#78d9ec}.cm{color:var(--tx3);font-style:italic}.hueco{background:rgba(255,255,255,.14);color:var(--w);border-radius:3px}
+/* plantilla: el texto fijo no se toca, los huecos son campos */
+.plantilla{margin-top:16px;border-radius:var(--r);border:1px solid var(--line);background:#050506;padding:18px 20px;font:400 14.5px/1.95 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--tx2);transition:border-color .15s;cursor:default}
+.plantilla:focus-within{border-color:var(--tx3)}
+.plantilla[hidden]{display:none}
+.campo{display:inline-block;max-width:100%;min-width:3.4ch;padding:0 7px;margin:0 1px;border-radius:5px;background:rgba(255,255,255,.07);box-shadow:inset 0 -1px 0 var(--tx3);outline:0;white-space:pre-wrap;color:var(--tx);cursor:text;line-height:1.55;vertical-align:baseline;caret-color:var(--w);transition:background .12s,box-shadow .12s}
+.campo:empty::before{content:attr(data-ph);color:var(--tx3);pointer-events:none}
+.campo.cola:empty{min-width:22ch}
+.campo:hover{background:rgba(255,255,255,.1)}
+.campo:focus{background:rgba(255,255,255,.13);box-shadow:inset 0 -1px 0 var(--w)}
+.campo.falta{box-shadow:0 0 0 1px var(--tx2)}
 .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acciones .tip{font:400 12px var(--mono);color:var(--tx3);margin-left:auto}
 @media (pointer:coarse){.acciones .tip{display:none}}
@@ -230,7 +241,8 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <aside class="card esquema" id="esquema"></aside>
       <div>
         <div class="card enunciado" id="enunciado"></div>
-        <div class="editor" id="ed1"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL"></textarea></div>
+        <div class="plantilla" id="plant" hidden></div>
+        <div class="editor" id="ed1" hidden><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Consulta SQL"></textarea></div>
         <div class="chips" id="chips1"></div>
         <div class="acciones">
           <button class="btn oro" id="btnRun">Ejecutar</button>
@@ -352,7 +364,7 @@ function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'
 /* ── Estado (localStorage) ── */
 var CLAVE = 'elevate.sql.v1';   // un estado por rama del árbol
 var st = (function () { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
-['hechas', 'logros', 'codigo', 'pistasVistas'].forEach(function (k) { st[k] = st[k] || {}; });
+['hechas', 'logros', 'codigo', 'pistasVistas', 'libre', 'campos'].forEach(function (k) { st[k] = st[k] || {}; });
 st.semanas = st.semanas || []; st.xp = st.xp || 0;
 function guardar() { localStorage.setItem(CLAVE, JSON.stringify(st)); }
 
@@ -375,16 +387,20 @@ function esperado(m) { if (!m._e && !m.libre) m._e = db.exec(m.sol)[0] || { colu
 
 /* ── Editor con colores ── */
 var KW = /^(SELECT|FROM|WHERE|AND|OR|NOT|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|LEFT|INNER|ON|LIKE|IN|IS|NULL|BETWEEN|CASE|WHEN|THEN|ELSE|END|DISTINCT|UNION|ALL|WITH|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|CREATE|TABLE|OFFSET)$/i;
-function pintar(s) {
-  return esc(s).replace(/('[^']*'?)|(\b\d+(?:\.\d+)?\b)|(___)|\b(COUNT|AVG|SUM|MIN|MAX|ROUND|LOWER|UPPER|LENGTH|SUBSTR|COALESCE|IFNULL|CAST|ABS)(?=\s*\()|([A-Za-z_]+)/g, function (t, s1, n, h, f, w) {
+var NOMS = null;
+function esNombre(w) { if (!NOMS) { NOMS = {}; Object.keys(COLS).forEach(function (t) { NOMS[t] = 1; COLS[t].forEach(function (c) { NOMS[c[0]] = 1; }); }); } return NOMS[w.toLowerCase()]; }
+function pintar(s, sinSalto) {
+  return esc(s).replace(/(--[^\n]*)|('[^']*'?)|(\b\d+(?:\.\d+)?\b)|(___)|\b(COUNT|AVG|SUM|MIN|MAX|ROUND|LOWER|UPPER|LENGTH|SUBSTR|COALESCE|IFNULL|CAST|ABS)(?=\s*\()|([A-Za-z_][A-Za-z_0-9]*)/g, function (t, c, s1, n, h, f, w) {
+    if (c) return '<span class="cm">' + c + '</span>';
     if (s1) return '<span class="s">' + s1 + '</span>';
     if (n) return '<span class="nu">' + n + '</span>';
     if (h) return '<span class="hueco">___</span>';
     if (f) return '<span class="f">' + f + '</span>';
-    return KW.test(w) ? '<span class="k">' + w + '</span>' : w;
-  }) + '\n';
+    if (KW.test(w)) return '<span class="k">' + w + '</span>';
+    return esNombre(w) ? '<span class="col">' + w + '</span>' : w;
+  }) + (sinSalto ? '' : '\n');
 }
-function Editor(id, chipsId, alCorrer, alCambiar) {
+function Editor(id, chipsId, alCorrer, alCambiar, insExt) {
   var el = document.getElementById(id), pre = el.querySelector('pre'), ta = el.querySelector('textarea');
   function sync() { pre.innerHTML = pintar(ta.value); if (alCambiar) alCambiar(ta.value); }
   ta.addEventListener('input', sync);
@@ -417,9 +433,73 @@ function Editor(id, chipsId, alCorrer, alCambiar) {
   var chips = ['SELECT', 'FROM', 'juegos', 'WHERE', 'AND', '=', '<', '>', "''", 'ORDER BY', 'DESC', 'LIMIT', 'COUNT(*)', 'GROUP BY', '*', ',', '(', ')', 'LIKE', "'%%'", 'AS', 'JOIN', 'ON'];
   var c = document.getElementById(chipsId);
   c.innerHTML = chips.map(function (x) { return '<button>' + esc(x) + '</button>'; }).join('');
-  c.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { var t = e.target.textContent; insertar(/^[,()*=<>]$/.test(t) ? t + ' ' : t + ' '); } });
+  c.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { var t = e.target.textContent; (insExt || insertar)(t + ' '); } });
+  c.addEventListener('mousedown', function (e) { e.preventDefault(); });
   return { get: function () { return ta.value; }, set: function (v, enfocar) { ta.value = v; sync(); if (enfocar && /___/.test(v) && matchMedia('(pointer:fine)').matches) { setTimeout(function () { ta.focus(); saltar(false); }, 30); } }, insertar: insertar, foco: function () { ta.focus(); } };
 }
+
+/* ── Plantilla de misión: texto fijo + campos editables (como los huecos de un snippet) ── */
+function Plantilla(el, alCorrer, alCambiar) {
+  var campos = [], ult = null;
+  function texto(c) { return c.textContent.replace(/ /g, ' '); }
+  function caret(c) { var sel = getSelection(); if (!sel.rangeCount || !c.contains(sel.anchorNode)) return null; var r = document.createRange(); r.selectNodeContents(c); r.setEnd(sel.anchorNode, sel.anchorOffset); return r.toString().length; }
+  function ponerCaret(c, n) {
+    var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), nodo, r = document.createRange();
+    while ((nodo = w.nextNode())) { if (n <= nodo.length) { r.setStart(nodo, n); r.collapse(true); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); return; } n -= nodo.length; }
+    r.selectNodeContents(c); r.collapse(false); var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(r);
+  }
+  function colorear(c) { var t = texto(c), pos = caret(c); if (pintar(t, true) === esc(t)) return; c.innerHTML = pintar(t, true); if (pos !== null) ponerCaret(c, pos); }
+  function cambio() { c_cambio(); }
+  function c_cambio() { if (alCambiar) alCambiar(campos.map(texto)); }
+  function campo(ph, cola) {
+    var c = document.createElement('span');
+    c.className = 'campo' + (cola ? ' cola' : ''); c.contentEditable = 'plaintext-only'; c.spellcheck = false;
+    c.setAttribute('data-ph', ph); c.setAttribute('role', 'textbox'); c.setAttribute('aria-label', cola ? 'Escribí tu consulta' : 'Completá este hueco');
+    c.setAttribute('autocapitalize', 'off');
+    c.addEventListener('input', function () { c.classList.remove('falta'); if (c.textContent === '\n') c.textContent = ''; colorear(c); cambio(); });
+    c.addEventListener('focus', function () { ult = c; });
+    c.addEventListener('paste', function (e) { e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData('text'); if (!cola) t = t.replace(/\s*\n\s*/g, ' '); document.execCommand('insertText', false, t); });
+    c.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); alCorrer(); }
+      else if (e.key === 'Enter' && !cola) { e.preventDefault(); ir2(c, 1); }
+    });
+    return c;
+  }
+  function ir2(c, d) { var i = campos.indexOf(c) + d; if (campos[i]) enfocar(campos[i]); }
+  function enfocar(c, alFinal) { c.focus(); var r = document.createRange(); r.selectNodeContents(c); r.collapse(false); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  function cargar(base, valores) {
+    el.innerHTML = ''; campos = []; ult = null;
+    var partes = base.split('___'), cola = partes.length === 1;
+    partes.forEach(function (t, i) {
+      var f = document.createElement('span'); f.className = 'fijo'; f.innerHTML = pintar(t, true); if (t) el.appendChild(f);
+      if (i < partes.length - 1 || cola) { var c = campo(cola ? 'escribí tu consulta…' : '___', cola); el.appendChild(c); campos.push(c); }
+    });
+    campos.forEach(function (c, i) { var v = valores && valores[i]; if (v) { c.textContent = v; colorear(c); } });
+  }
+  el.addEventListener('mousedown', function (e) {   // tocar el texto fijo no hace nada raro: lleva al campo más cercano
+    if (e.target.closest('.campo')) return;
+    if (e.target === el || e.target.closest('.fijo')) { e.preventDefault(); var vacio = campos.filter(function (c) { return !texto(c); })[0]; enfocar(vacio || ult || campos[campos.length - 1]); }
+  });
+  return {
+    cargar: cargar,
+    campos: function () { return campos.map(texto); },
+    get: function () { var i = 0; return Array.prototype.map.call(el.childNodes, function (n) { if (n.classList.contains('campo')) { var t = texto(n).trim(); return t === '' ? '___' : t; } return n.textContent; }).join(''); },
+    vacios: function () { return campos.filter(function (c) { return !texto(c).trim(); }); },
+    marcar: function (cs) { cs.forEach(function (c) { c.classList.add('falta'); }); if (cs[0]) enfocar(cs[0]); },
+    foco: function () { var v = campos.filter(function (c) { return !texto(c); })[0]; enfocar(v || campos[0]); },
+    insertar: function (txt) {
+      var c = (document.activeElement && document.activeElement.classList.contains('campo') && el.contains(document.activeElement)) ? document.activeElement : (campos.filter(function (x) { return !texto(x); })[0] || ult || campos[campos.length - 1]);
+      if (document.activeElement !== c) enfocar(c);
+      var pos = caret(c), prev = pos ? texto(c).charAt(pos - 1) : '';
+      document.execCommand('insertText', false, (prev && !/[\s(]/.test(prev) && /^[A-Za-z'%]/.test(txt) ? ' ' : '') + txt.replace(/\s+$/, ''));
+    }
+  };
+}
+var edM = { modo: 'plantilla', pl: null, libre: null,
+  usar: function (modo) { this.modo = modo; $('#plant').hidden = modo !== 'plantilla'; $('#ed1').hidden = modo !== 'libre'; },
+  get: function () { return this.modo === 'plantilla' ? this.pl.get() : this.libre.get(); },
+  insertar: function (t) { return this.modo === 'plantilla' ? this.pl.insertar(t) : this.libre.insertar(t); },
+  foco: function () { return this.modo === 'plantilla' ? this.pl.foco() : this.libre.foco(); } };
 
 /* ── Esquema ── */
 var COLS = {
@@ -434,6 +514,7 @@ function pintarEsquema(id, ed, abiertas) {
     h += '<ul>' + COLS[t].map(function (c) { return '<li data-c="' + c[0] + '"><b>' + c[0] + '</b><span>' + c[1] + '</span></li>'; }).join('') + '</ul></details>';
   });
   var el = document.getElementById(id); el.innerHTML = h;
+  el.onmousedown = function (e) { if (e.target.closest('li')) e.preventDefault(); };
   el.onclick = function (e) { var li = e.target.closest('li'); if (li) ed.insertar(li.dataset.c); else { var s = e.target.closest('summary'); if (s && e.detail === 2) ed.insertar(s.textContent); } };
 }
 
@@ -484,16 +565,17 @@ function abrirMision(id) {
   var m = MISIONES.filter(function (x) { return x.id === id; })[0]; if (!m) return;
   actual = m; m._pistas = 0;
   var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
-  $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"' + (hc ? '' : ' open') + '><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
-  ed1.set(st.codigo[m.id] || m.base, true);
+  $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
+  if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
   $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
-  pintarEsquema('esquema', ed1, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
+  pintarEsquema('esquema', edM, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
   ir('mision'); window.scrollTo(0, 0);
 }
 function ejecutarMision() {
-  var m = actual, sql = ed1.get().trim(); if (!sql) return;
-  if (/___/.test(sql)) { fb('fb1', 'info', 'Todavía hay un <code>___</code> para completar. Tocá ahí y escribí lo que falta.'); return; }
+  var m = actual, sql = edM.get().trim(); if (!sql) return;
+  if (edM.modo === 'plantilla') { var v = edM.pl.vacios(); if (v.length) { edM.pl.marcar(v); fb('fb1', 'info', v.length === 1 ? 'Falta completar el campo marcado.' : 'Faltan completar los campos marcados.'); return; } }
+  else if (/___/.test(sql)) { fb('fb1', 'info', 'Todavía hay un <code>___</code> para completar.'); return; }
   var out;
   try { out = correr(sql); } catch (e) { st.errores = (st.errores || 0) + 1; guardar(); chequearLogros(); fb('fb1', 'mal', esc(Motor.errorAmable(e.message))); $('#res1').innerHTML = ''; return; }
   huevo(sql, out);
@@ -602,7 +684,7 @@ $('#volver').onclick = function () { ir('mapa'); };
 $('#btnAjustes').onclick = function () { ir('ajustes'); };
 $('#btnRun').onclick = ejecutarMision;
 $('#btnRun2').onclick = ejecutarLab;
-$('#btnBase').onclick = function () { ed1.set(actual.base, true); delete st.codigo[actual.id]; guardar(); fb('fb1'); $('#res1').innerHTML = ''; ed1.foco(); };
+$('#btnBase').onclick = function () { delete st.libre[actual.id]; delete st.campos[actual.id]; guardar(); edM.usar('plantilla'); edM.pl.cargar(actual.base); fb('fb1'); $('#res1').innerHTML = ''; edM.pl.foco(); };
 $('#btnPista').onclick = function () {
   var m = actual; if (m._pistas >= m.pistas.length) return;
   $('#pistas').insertAdjacentHTML('beforeend', '<div class="pista">' + esc(m.pistas[m._pistas]) + '</div>'); m._pistas++;
@@ -611,7 +693,8 @@ $('#btnPista').onclick = function () {
 $('#btnSol').onclick = function () {
   var m = actual; if (!m.sol) return;
   if (!st.hechas[m.id]) m._sol = true;
-  ed1.set(m.sol.replace(/ (FROM|WHERE|ORDER BY|GROUP BY|HAVING|LIMIT|JOIN) /g, '\n$1 '));
+  var txt = m.sol.replace(/ (FROM|WHERE|ORDER BY|GROUP BY|HAVING|LIMIT|JOIN) /g, '\n$1 ');
+  st.libre[m.id] = txt; guardar(); edM.usar('libre'); edM.libre.set(txt);
   fb('fb1', 'info', 'Esta es una forma de resolverla. Leela, tocá Ejecutar y sumás la mitad del XP. Sin culpa: mirar soluciones también es aprender.');
 };
 $('#btnReset').onclick = function () { abrirBase(); MISIONES.forEach(function (m) { delete m._e; }); fb('fb2', 'info', 'Base reiniciada: está como nueva.'); };
@@ -714,7 +797,8 @@ async function avisoActualizar(sub) {
     dbBytes = await bytesDe('db64', true);
     abrirBase();
   } catch (e) { $('#cargaTx').textContent = 'No pude abrir la base: ' + e.message + '. Probá con Chrome o Edge actualizados.'; return; }
-  ed1 = Editor('ed1', 'chips1', ejecutarMision, function (v) { if (actual) { st.codigo[actual.id] = v; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } });
+  edM.libre = Editor('ed1', 'chips1', ejecutarMision, function (v) { if (actual && edM.modo === 'libre') { st.libre[actual.id] = v; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } }, function (t) { edM.insertar(t); });
+  edM.pl = Plantilla($('#plant'), ejecutarMision, function (vals) { if (actual) { st.campos[actual.id] = vals; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } });
   ed2 = Editor('ed2', 'chips2', ejecutarLab);
   ed2.set(st.codigoLab || "-- Probá lo que quieras. Ejemplo:\nSELECT nombre, precio, positivas\nFROM juegos\nWHERE nombre LIKE '%portal%'\nORDER BY positivas DESC");
   pintarEsquema('esquema2', ed2, ['juegos', 'generos', 'etiquetas']);
