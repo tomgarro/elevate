@@ -34,13 +34,14 @@ var Motor = (function () {
 
   /** Traduce los errores de SQLite a algo humano. */
   function errorAmable(msg) {
-    var s = String(msg || ''), m;
+    var s = String(msg || ''), m, x;
     if ((m = s.match(/no such column: (.+)/))) return 'No existe la columna «' + m[1] + '». Mirá la lista de columnas (o si es texto, ponelo entre comillas simples).';
     if ((m = s.match(/no such table: (.+)/))) return 'No existe la tabla «' + m[1] + '». Las tablas son juegos, generos y etiquetas.';
     if ((m = s.match(/near "(.+?)": syntax error/))) return 'Algo no cierra cerca de «' + m[1] + '». ¿Falta una coma, una comilla o sobra una palabra? (Si quedó un ___ , reemplazalo.)';
     if (/incomplete input/.test(s)) return 'La consulta quedó cortada: ¿falta cerrar un paréntesis o una comilla?';
     if (/misuse of aggregate/.test(s)) return 'Usaste COUNT/AVG donde no va. Para filtrar por un conteo, usá HAVING después del GROUP BY.';
     if (/ambiguous column name: (.+)/.test(s)) return 'La columna está en las dos tablas: aclarala con el apodo, por ejemplo j.appid o g.appid.';
+    if ((x = s.match(/no such function: (.+)/))) return 'No existe la función «' + x[1] + '». Revisá cómo se escribe (por ejemplo LENGTH, SUBSTR, COALESCE).';
     return 'SQLite dice: ' + s;
   }
 
@@ -78,6 +79,8 @@ var Motor = (function () {
     { id: 'lab', ico: 'flask', nombre: 'Curioso', desc: '25 consultas en el Laboratorio.' },
     { id: 'nivel5', ico: 'star', nombre: 'Analista', desc: 'Llegaste al nivel 5.' },
     { id: 'todo', ico: 'crown', nombre: 'Dueño del cofre', desc: 'Todas las misiones.' },
+    { id: 'repaso', ico: 'flame', nombre: 'Memoria de elefante', desc: '5 repasos del día hechos.' },
+    { id: 'ventanas', ico: 'compass', nombre: 'Mirar por la ventana', desc: 'Terminaste el nivel de funciones ventana.' },
     { id: 'arqueo', ico: 'urn', nombre: '???', desc: 'Secreto.', oculto: true }
   ];
   /** Logros nuevos según el estado. `ahora` es la fecha local. */
@@ -93,6 +96,8 @@ var Motor = (function () {
     chk('racha3', racha(st.semanas, ahora) >= 3);
     chk('lab', (st.lab || 0) >= 25);
     chk('nivel5', nivelDe(st.xp || 0) >= 5);
+    chk('repaso', (st.repasos || 0) >= 5);
+    chk('ventanas', misiones.filter(function (x) { return x.nivel === 12; }).every(function (x) { return h[x.id]; }));
     chk('todo', misiones.every(function (m) { return h[m.id]; }));
     return out;
   }

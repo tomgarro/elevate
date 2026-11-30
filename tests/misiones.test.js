@@ -26,13 +26,40 @@ const ALUMNO = {
   m23: 'SELECT g.genero, ROUND(AVG(j.positivas * 100.0 / (j.positivas + j.negativas)), 1) AS pct FROM generos g JOIN juegos j ON j.appid = g.appid GROUP BY g.genero HAVING COUNT(*) >= 100 ORDER BY pct DESC',
   m24: "SELECT CASE WHEN precio = 0 THEN 'gratis' WHEN precio < 10 THEN 'barato' ELSE 'caro' END AS tipo, COUNT(*) AS juegos FROM juegos GROUP BY tipo ORDER BY tipo",
   m25: 'SELECT COUNT(*) FROM juegos WHERE precio > (SELECT AVG(precio) FROM juegos)',
-  m26: "SELECT j.nombre, j.precio FROM juegos j JOIN generos g ON g.appid = j.appid WHERE g.genero = 'RPG' AND j.precio < 15"
+  m26: "SELECT j.nombre, j.precio FROM juegos j JOIN generos g ON g.appid = j.appid WHERE g.genero = 'RPG' AND j.precio < 15",
+  m27: 'SELECT DISTINCT genero FROM generos ORDER BY genero ASC', m28: 'SELECT COUNT(DISTINCT desarrollador) AS creadores FROM juegos',
+  m29: "SELECT editor, COUNT(*) AS n FROM juegos WHERE editor IN ('Capcom', 'SEGA', 'Ubisoft') GROUP BY editor ORDER BY editor",
+  m30: 'SELECT nombre, precio FROM juegos WHERE precio >= 5 AND precio <= 6 ORDER BY positivas DESC LIMIT 8',
+  m31: 'SELECT COUNT(*) AS sin_dato FROM juegos WHERE horas_promedio IS NULL', m32: 'SELECT ROUND(SUM(horas_promedio) / COUNT(*), 1) FROM juegos',
+  m33: "SELECT nombre, horas_promedio FROM juegos WHERE (editor = 'Ubisoft' OR editor = 'SEGA') AND anio >= 2015 AND anio <= 2018 AND horas_promedio IS NOT NULL ORDER BY horas_promedio DESC LIMIT 5",
+  m34: 'SELECT nombre, LENGTH(nombre) AS letras FROM juegos ORDER BY letras DESC LIMIT 5',
+  m35: "SELECT nombre || ' (' || anio || ')' AS ficha FROM juegos ORDER BY appid ASC LIMIT 5",
+  m36: 'SELECT SUBSTR(lanzamiento, 6, 2) AS m, COUNT(*) AS n FROM juegos GROUP BY m ORDER BY n DESC LIMIT 3',
+  m37: 'SELECT UPPER(SUBSTR(nombre, 1, 1)) AS inicial, COUNT(*) AS n FROM juegos GROUP BY inicial ORDER BY n DESC LIMIT 5',
+  m38: "SELECT anio, COUNT(*) AS n FROM juegos WHERE SUBSTR(lanzamiento, 6, 2) = '12' GROUP BY anio HAVING n >= 10 ORDER BY anio",
+  m39: "SELECT j.nombre FROM juegos j JOIN etiquetas e ON j.appid = e.appid WHERE e.etiqueta = 'Zombies' ORDER BY j.positivas DESC LIMIT 5",
+  m40: "SELECT COUNT(DISTINCT j.appid) AS n FROM juegos j JOIN generos g ON g.appid = j.appid JOIN etiquetas e ON e.appid = j.appid WHERE e.etiqueta = 'Indie' AND g.genero = 'RPG'",
+  m41: "SELECT COUNT(*) FROM juegos WHERE appid NOT IN (SELECT appid FROM etiquetas WHERE etiqueta = 'Indie')",
+  m42: 'SELECT e.etiqueta, COUNT(*) AS n FROM juegos j JOIN etiquetas e ON e.appid = j.appid WHERE j.precio = 0 GROUP BY e.etiqueta HAVING n >= 50 ORDER BY n DESC LIMIT 5',
+  m43: 'SELECT ROUND(AVG(c), 1) FROM (SELECT anio, COUNT(*) AS c FROM juegos GROUP BY anio)',
+  m44: 'WITH t AS (SELECT anio, COUNT(*) AS n FROM juegos GROUP BY anio) SELECT anio, n FROM t WHERE n > (SELECT AVG(n) FROM t) ORDER BY anio',
+  m45: 'SELECT genero, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM generos), 1) AS pct FROM generos GROUP BY genero ORDER BY COUNT(*) DESC LIMIT 5',
+  m46: 'SELECT desarrollador, ROUND(AVG(positivas * 100.0 / (positivas + negativas)), 1) AS pct FROM juegos GROUP BY desarrollador HAVING COUNT(*) >= 10 AND AVG(positivas * 100.0 / (positivas + negativas)) > (SELECT AVG(positivas * 100.0 / (positivas + negativas)) FROM juegos) ORDER BY pct DESC LIMIT 5',
+  m47: 'SELECT anio, nombre, positivas FROM (SELECT anio, nombre, positivas, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY positivas DESC) AS rn FROM juegos WHERE anio BETWEEN 2014 AND 2018) WHERE rn = 1 ORDER BY anio',
+  m48: 'SELECT anio, COUNT(*) AS n, SUM(COUNT(*)) OVER (ORDER BY anio ROWS UNBOUNDED PRECEDING) AS acum FROM juegos WHERE anio >= 2015 GROUP BY anio ORDER BY anio',
+  m49: 'SELECT anio, COUNT(*) AS n, COUNT(*) - LAG(COUNT(*), 1) OVER (ORDER BY anio) AS dif FROM juegos WHERE anio BETWEEN 2012 AND 2018 GROUP BY anio ORDER BY anio',
+  m50: 'SELECT anio, nombre, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY positivas DESC) AS puesto FROM juegos LIMIT 20'
 };
 const MAL = {
   m02: 'SELECT nombre FROM juegos LIMIT 10', m04: 'SELECT nombre FROM juegos WHERE precio < 1', m08: "SELECT nombre FROM juegos WHERE nombre = 'zombie'",
   m09: 'SELECT nombre, positivas FROM juegos ORDER BY positivas LIMIT 10', m11: 'SELECT nombre, positivas FROM juegos ORDER BY positivas DESC LIMIT 10',
   m14: 'SELECT nombre, positivas * 100 / (positivas + negativas) AS pct FROM juegos ORDER BY positivas DESC LIMIT 10',
   m15: 'SELECT nombre, precio, ROUND(positivas * 100.0 / (positivas + negativas), 1) AS pct FROM juegos WHERE precio < 5 ORDER BY pct DESC LIMIT 10',
+  m27: 'SELECT genero FROM generos ORDER BY genero', m31: 'SELECT COUNT(*) FROM juegos WHERE horas_promedio = NULL', m32: 'SELECT ROUND(AVG(horas_promedio), 1) FROM juegos',
+  m36: 'SELECT SUBSTR(lanzamiento, 1, 4) AS mes, COUNT(*) AS juegos FROM juegos GROUP BY mes ORDER BY juegos DESC LIMIT 3',
+  m41: "SELECT COUNT(*) FROM juegos j JOIN etiquetas e ON e.appid = j.appid WHERE e.etiqueta <> 'Indie'",
+  m43: 'SELECT ROUND(AVG(n), 1) FROM (SELECT COUNT(*) AS n FROM juegos GROUP BY editor)',
+  m47: 'SELECT anio, nombre, positivas FROM juegos WHERE anio BETWEEN 2014 AND 2018 ORDER BY positivas DESC LIMIT 5',
   m17: 'SELECT anio, COUNT(*) FROM juegos GROUP BY anio HAVING COUNT(*) > 10', m23: 'SELECT g.genero, ROUND(AVG(j.positivas * 100.0 / (j.positivas + j.negativas)), 1) AS pct FROM generos g JOIN juegos j ON j.appid = g.appid GROUP BY g.genero ORDER BY pct DESC'
 };
 

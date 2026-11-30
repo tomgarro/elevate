@@ -177,6 +177,8 @@ td.nulo{color:var(--tx3);font-style:italic}
 .leer summary::-webkit-details-marker{display:none}
 .leer summary::before{content:"+ "}.leer[open] summary::before{content:"− "}
 .leer .nota{font-size:13px;color:var(--tx3);margin:6px 0 0}
+.repaso{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;padding:18px 22px}
+.repaso .rt{font-size:19px;font-weight:500;letter-spacing:-.02em;margin:4px 0 2px}
 .premio.dentro{width:100%;margin-top:18px}
 .premio .marca{position:relative;width:76px;height:76px;margin:0 auto 14px;color:var(--w)}
 .premio .marca svg{width:100%;height:100%;position:relative}
@@ -249,6 +251,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div><div class="rama lab">Rama 01 · SQL · Botín de Steam</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
       <button class="btn oro" id="btnSeguir">Seguir</button>
     </div>
+    <div id="repaso"></div>
     <div class="niveles" id="niveles"></div>
   </section>
 
@@ -404,11 +407,11 @@ function correr(sql) {
 function esperado(m) { if (!m._e && !m.libre) m._e = db.exec(m.sol)[0] || { columns: [], values: [] }; return m._e; }
 
 /* ── Editor con colores ── */
-var KW = /^(SELECT|FROM|WHERE|AND|OR|NOT|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|LEFT|INNER|ON|LIKE|IN|IS|NULL|BETWEEN|CASE|WHEN|THEN|ELSE|END|DISTINCT|UNION|ALL|WITH|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|CREATE|TABLE|OFFSET)$/i;
+var KW = /^(SELECT|FROM|WHERE|AND|OR|NOT|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|LEFT|INNER|ON|LIKE|IN|IS|NULL|BETWEEN|CASE|WHEN|THEN|ELSE|END|DISTINCT|UNION|ALL|WITH|OVER|PARTITION|OUTER|EXISTS|INTERSECT|EXCEPT|ROWS|UNBOUNDED|PRECEDING|CURRENT|ROW|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|CREATE|TABLE|OFFSET)$/i;
 var NOMS = null;
 function esNombre(w) { if (!NOMS) { NOMS = {}; Object.keys(COLS).forEach(function (t) { NOMS[t] = 1; COLS[t].forEach(function (c) { NOMS[c[0]] = 1; }); }); } return NOMS[w.toLowerCase()]; }
 function pintar(s, sinSalto) {
-  return esc(s).replace(/(--[^\n]*)|('[^']*'?)|(\b\d+(?:\.\d+)?\b)|(___)|\b(COUNT|AVG|SUM|MIN|MAX|ROUND|LOWER|UPPER|LENGTH|SUBSTR|COALESCE|IFNULL|CAST|ABS)(?=\s*\()|([A-Za-z_][A-Za-z_0-9]*)/g, function (t, c, s1, n, h, f, w) {
+  return esc(s).replace(/(--[^\n]*)|('[^']*'?)|(\b\d+(?:\.\d+)?\b)|(___)|\b(COUNT|AVG|SUM|MIN|MAX|ROUND|LOWER|UPPER|LENGTH|SUBSTR|COALESCE|IFNULL|CAST|ABS|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|REPLACE|TRIM|STRFTIME|NULLIF)(?=\s*\()|([A-Za-z_][A-Za-z_0-9]*)/g, function (t, c, s1, n, h, f, w) {
     if (c) return '<span class="cm">' + c + '</span>';
     if (s1) return '<span class="s">' + s1 + '</span>';
     if (n) return '<span class="nu">' + n + '</span>';
@@ -448,7 +451,7 @@ function Editor(id, chipsId, alCorrer, alCambiar, insExt) {
     if (a === b && hueco >= 0 && txt.trim()) { a = hueco; b = hueco + 3; }
     ta.value = v.slice(0, a) + txt + v.slice(b); ta.selectionStart = ta.selectionEnd = a + txt.length; ta.focus(); sync();
   }
-  var chips = ['SELECT', 'FROM', 'juegos', 'WHERE', 'AND', '=', '<', '>', "''", 'ORDER BY', 'DESC', 'LIMIT', 'COUNT(*)', 'GROUP BY', '*', ',', '(', ')', 'LIKE', "'%%'", 'AS', 'JOIN', 'ON'];
+  var chips = ['SELECT', 'FROM', 'juegos', 'WHERE', 'AND', '=', '<', '>', "''", 'ORDER BY', 'DESC', 'LIMIT', 'COUNT(*)', 'GROUP BY', '*', ',', '(', ')', 'LIKE', "'%%'", 'AS', 'JOIN', 'ON', 'DISTINCT', 'IN', 'BETWEEN', 'IS NULL', 'HAVING', 'LEFT JOIN', 'OVER'];
   var c = document.getElementById(chipsId);
   c.innerHTML = chips.map(function (x) { return '<button>' + esc(x) + '</button>'; }).join('');
   c.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { var t = e.target.textContent; (insExt || insertar)(t + ' '); } });
@@ -521,7 +524,7 @@ var edM = { modo: 'plantilla', pl: null, libre: null,
 
 /* ── Esquema ── */
 var COLS = {
-  juegos: [['appid', 'id del juego en Steam'], ['nombre', 'texto'], ['lanzamiento', 'fecha AAAA-MM-DD'], ['anio', 'año de lanzamiento'], ['desarrollador', 'quién lo hizo'], ['editor', 'quién lo publicó'], ['edad_minima', 'edad mínima'], ['precio', 'en libras (£)'], ['positivas', 'reseñas positivas'], ['negativas', 'reseñas negativas'], ['horas_promedio', 'horas jugadas en promedio'], ['duenos_min', 'dueños (mínimo estimado)'], ['duenos_max', 'dueños (máximo estimado)'], ['logros', 'cantidad de logros'], ['windows', '1 = sí, 0 = no'], ['mac', '1 = sí, 0 = no'], ['linux', '1 = sí, 0 = no']],
+  juegos: [['appid', 'id del juego en Steam'], ['nombre', 'texto'], ['lanzamiento', 'fecha AAAA-MM-DD'], ['anio', 'año de lanzamiento'], ['desarrollador', 'quién lo hizo'], ['editor', 'quién lo publicó'], ['edad_minima', 'edad mínima'], ['precio', 'en libras (£)'], ['positivas', 'reseñas positivas'], ['negativas', 'reseñas negativas'], ['horas_promedio', 'horas jugadas en promedio (vacío = sin dato)'], ['duenos_min', 'dueños (mínimo estimado)'], ['duenos_max', 'dueños (máximo estimado)'], ['logros', 'cantidad de logros'], ['windows', '1 = sí, 0 = no'], ['mac', '1 = sí, 0 = no'], ['linux', '1 = sí, 0 = no']],
   generos: [['appid', 'une con juegos'], ['genero', 'Action, RPG, Indie…']],
   etiquetas: [['appid', 'une con juegos'], ['etiqueta', 'etiquetas de la comunidad']]
 };
@@ -560,6 +563,12 @@ function pintarBarra() {
   $('#racha').textContent = r ? r + (r === 1 ? ' semana de racha' : ' semanas de racha') : '';
   $('#sabado').hidden = !esSabado();
 }
+function hoy() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+/** Repaso del día: una misión ya hecha, elegida según la fecha, para resolver desde cero (+5 XP una vez por día). */
+function repasoDelDia() {
+  var hs = MISIONES.filter(function (m) { return st.hechas[m.id] && !m.libre; }); if (hs.length < 3) return null;
+  return hs[Math.floor(Date.now() / 864e5) % hs.length];
+}
 function pintarMapa() {
   var h = '';
   NIVELES.forEach(function (nv) {
@@ -571,6 +580,8 @@ function pintarMapa() {
     });
     h += '</div></div>';
   });
+  var rp = repasoDelDia(), hecho = st.repasoDia === hoy();
+  $('#repaso').innerHTML = rp ? '<div class="card repaso"><div><span class="lab">Repaso del día · 3 minutos</span><div class="rt">' + esc(rp.titulo) + '</div><div class="muted" style="font-size:13px">' + (hecho ? 'Ya hiciste el repaso de hoy. Podés repetirlo cuando quieras.' : 'La misma misión, pero desde cero y sin huecos. Repasar es lo que hace que no se te olvide. +5 XP.') + '</div></div><button class="btn' + (hecho ? '' : ' oro') + '" data-repaso="' + rp.id + '">' + (hecho ? 'Repasar de nuevo' : 'Repasar') + '</button></div>' : '';
   $('#niveles').innerHTML = h;
   var sig = siguiente(), total = Object.keys(st.hechas).length;
   $('#btnSeguir').textContent = sig ? (total ? 'Seguir: ' + sig.titulo : 'Empezar') : 'Ir al Laboratorio';
@@ -603,12 +614,13 @@ function probarEjemplo(m, btn) {
 }
 /* Tu consulta, paso a paso: SQL no la lee en el orden en que la escribís; la lee así. */
 function leerConsulta(sql) {
-  var t = sql.replace(/\s+/g, ' ').trim(), prof = [], d = 0, i;
+  var t = sql.replace(/--[^\n]*/g, ' ').replace(/\s+/g, ' ').trim(), prof = [], d = 0, i;
   for (i = 0; i < t.length; i++) { prof[i] = d; if (t[i] === '(') d++; else if (t[i] === ')') d--; }
   var re = /\b(SELECT|FROM|(?:LEFT |INNER )?JOIN|ON|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT)\b/gi, m, marcas = [];
   while ((m = re.exec(t))) if (prof[m.index] === 0) marcas.push({ k: m[1].toUpperCase().replace(/^(LEFT|INNER) /, ''), i: m.index, f: m.index + m[0].length });
   var p = {}; marcas.forEach(function (x, j) { var txt = t.slice(x.f, j + 1 < marcas.length ? marcas[j + 1].i : t.length).trim(); (p[x.k] = p[x.k] || []).push(txt); });
   var c = function (x) { return '<code>' + esc(x) + '</code>'; }, o = [], agr = !!p['GROUP BY'];
+  var cte = t.match(/^WITH\s+(\w+)\s+AS\s*\(/i); if (cte) o.push('Preparó primero una tabla temporal llamada ' + c(cte[1]) + ', con el resultado de su propia consulta (es el <b>WITH</b>).');
   if (p.FROM) o.push('Tomó todas las filas de ' + c(p.FROM[0]) + '.');
   if (p.JOIN) p.JOIN.forEach(function (j, n) { o.push('Pegó cada fila con la de ' + c(j) + ' que coincide' + (p.ON && p.ON[n] ? ' (' + c(p.ON[n]) + ')' : '') + '.'); });
   if (p.WHERE) o.push('Se quedó solo con las filas donde ' + c(p.WHERE[0]) + '.');
@@ -616,7 +628,8 @@ function leerConsulta(sql) {
   if (p.HAVING) o.push('Tiró las pilas que no cumplen ' + c(p.HAVING[0]) + '.');
   if (p.SELECT) {
     var f = p.SELECT[0], nota = /COUNT\(/i.test(f) ? ' <b>COUNT</b> cuenta filas' : /AVG\(/i.test(f) ? ' <b>AVG</b> promedia' : /SUM\(/i.test(f) ? ' <b>SUM</b> suma' : /(MAX|MIN)\(/i.test(f) ? ' <b>MAX/MIN</b> busca el mayor/menor' : '';
-    o.push('Eligió qué mostrar: ' + c(f) + '.' + (nota ? nota + (agr ? ' dentro de cada pila.' : ' en todo el resultado.') : ''));
+    if (/\bOVER\s*\(/i.test(f)) o.push('Calculó una <b>función ventana</b> (<code>OVER</code>): mira las filas vecinas sin juntarlas en pilas.');
+    o.push('Eligió qué mostrar' + (/^\s*DISTINCT\b/i.test(f) ? ' (sin repetidos)' : '') + ': ' + c(f) + '.' + (nota ? nota + (agr ? ' dentro de cada pila.' : ' en todo el resultado.') : ''));
   }
   if (p['ORDER BY']) o.push('Ordenó el resultado por ' + c(p['ORDER BY'][0]) + '.');
   if (p.LIMIT) o.push('Cortó: se quedó con las primeras ' + c(p.LIMIT[0]) + ' filas.');
@@ -627,16 +640,17 @@ function pasosHtml(sql) {
   if (!o.length) return '';
   return '<details class="leer" open><summary>Cómo la resolvió SQL, paso a paso</summary><ol class="pasos">' + o.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol><p class="nota">SQL no sigue el orden en que la escribís: primero arma las filas, después filtra, agrupa y recién al final elige qué mostrar.</p></details>';
 }
-function abrirMision(id) {
+function abrirMision(id, repaso) {
   var m = MISIONES.filter(function (x) { return x.id === id; })[0]; if (!m) return;
-  actual = m; m._pistas = 0;
+  actual = m; m._pistas = 0; m._sol = false; m._repaso = !!repaso;
   var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
-  $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p>' + leccionHtml(m);
+  $('#enunciado').innerHTML = '<span class="etq lab">' + (repaso ? 'Repaso · ' : '') + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p>' + leccionHtml(m);
   $('#enunciado').querySelector('[data-ej]') && $('#enunciado').querySelector('[data-ej]').addEventListener('click', function () { probarEjemplo(m, this); });
-  if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
-  $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = '';
+  if (repaso) { edM.usar('libre'); edM.libre.set('-- Repaso: escribí la consulta desde cero\n'); fb('fb1', 'info', 'Repaso sin andamios: acordate de lo que aprendiste. Si te trabás, abrí la lección o pedí una pista.'); setTimeout(function () { edM.libre.foco(); }, 30); }
+  else if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
+  $('#pistas').innerHTML = ''; if (!repaso) fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
-  pintarEsquema('esquema', edM, m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
+  pintarEsquema('esquema', edM, m.nivel >= 10 ? ['juegos', 'generos', 'etiquetas'] : m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
   ir('mision'); window.scrollTo(0, 0);
 }
 function ejecutarMision() {
@@ -654,7 +668,12 @@ function ejecutarMision() {
   ganar(m, out.r, sql);
 }
 function ganar(m, r, sql) {
-  var previa = st.hechas[m.id], base = Motor.xpMision(m), xp = 0;
+  var previa = st.hechas[m.id], base = Motor.xpMision(m), xp = 0, repasoOk = false;
+  if (m._repaso && previa && st.repasoDia !== hoy()) {
+    xp = 5; repasoOk = true; st.repasoDia = hoy(); st.repasos = (st.repasos || 0) + 1; st.xp += xp;
+    var sem0 = Motor.semana(new Date()); if (st.semanas.indexOf(sem0) < 0) st.semanas.push(sem0);
+    guardar();
+  }
   if (!previa) {
     xp = base; if (m._sol) xp = Math.ceil(base / 2); if (esSabado()) xp *= 2;
     var nvAntes = Motor.nivelDe(st.xp);
@@ -664,8 +683,8 @@ function ganar(m, r, sql) {
     var subio = Motor.nivelDe(st.xp) > nvAntes;
   }
   var nuevos = chequearLogros(true), sig = siguiente();
-  var h = '<div class="marca">' + LOGO + '</div><div class="est">' + (previa ? 'Misión repetida' : 'Misión cumplida') + '</div><h2>' + esc(m.titulo) + '</h2>';
-  if (xp) h += '<div class="xpgana">+' + xp + ' XP</div><div class="muted" style="font-size:13px">' + (esSabado() ? 'XP doble de sábado · ' : '') + (m._sol ? 'mitad por mirar la solución, igual suma' : m._pistas ? 'con ' + m._pistas + (m._pistas === 1 ? ' pista' : ' pistas') : 'sin ayuda') + '</div>';
+  var h = '<div class="marca">' + LOGO + '</div><div class="est">' + (m._repaso ? 'Repaso cumplido' : previa ? 'Misión repetida' : 'Misión cumplida') + '</div><h2>' + esc(m.titulo) + '</h2>';
+  if (xp) h += '<div class="xpgana">+' + xp + ' XP</div><div class="muted" style="font-size:13px">' + (esSabado() ? 'XP doble de sábado · ' : '') + (repasoOk ? 'repaso del día' : m._sol ? 'mitad por mirar la solución, igual suma' : m._pistas ? 'con ' + m._pistas + (m._pistas === 1 ? ' pista' : ' pistas') : 'sin ayuda') + '</div>';
   if (subio) h += '<div class="nuevo-logro">' + ic('arriba') + '<span>Subiste a nivel ' + Motor.nivelDe(st.xp) + ': <b>' + Motor.titulo(Motor.nivelDe(st.xp)) + '</b></span></div>';
   h += pasosHtml(sql || '') + lootHtml(r);
   nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + ic(l.ico) + '<span>Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</span></div>'; });
@@ -755,6 +774,7 @@ function ir(v) {
 }
 $('#nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ir(b.dataset.v); });
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+$('#repaso').addEventListener('click', function (e) { var b = e.target.closest('[data-repaso]'); if (b) abrirMision(b.dataset.repaso, true); });
 $('#niveles').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b && !b.disabled) abrirMision(b.dataset.m); });
 $('#btnSeguir').onclick = function () { var s = siguiente(); s ? abrirMision(s.id) : ir('lab'); };
 $('#volver').onclick = function () { ir('mapa'); };
@@ -874,7 +894,7 @@ async function avisoActualizar(sub) {
     dbBytes = await bytesDe('db64', true);
     abrirBase();
   } catch (e) { $('#cargaTx').textContent = 'No pude abrir la base: ' + e.message + '. Probá con Chrome o Edge actualizados.'; return; }
-  edM.libre = Editor('ed1', 'chips1', ejecutarMision, function (v) { if (actual && edM.modo === 'libre') { st.libre[actual.id] = v; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } }, function (t) { edM.insertar(t); });
+  edM.libre = Editor('ed1', 'chips1', ejecutarMision, function (v) { if (actual && edM.modo === 'libre' && !actual._repaso) { st.libre[actual.id] = v; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } }, function (t) { edM.insertar(t); });
   edM.pl = Plantilla($('#plant'), ejecutarMision, function (vals) { if (actual) { st.campos[actual.id] = vals; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } });
   ed2 = Editor('ed2', 'chips2', ejecutarLab);
   ed2.set(st.codigoLab || "-- Probá lo que quieras. Ejemplo:\nSELECT nombre, precio, positivas\nFROM juegos\nWHERE nombre LIKE '%portal%'\nORDER BY positivas DESC");

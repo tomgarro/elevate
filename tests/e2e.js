@@ -13,7 +13,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await ctx.route(/steamstatic|steampowered/, (r) => r.abort());   // sin internet a Steam: la tarjeta tiene que aguantar
   const t0 = Date.now(); await pg.goto('http://localhost:8765/'); await pg.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
   console.log('  carga en', Date.now() - t0, 'ms');
-  ok(await pg.locator('.mi').count() === 26, '26 misiones en el mapa');
+  ok(await pg.locator('.mi').count() === await pg.evaluate(() => MISIONES.length), 'todas las misiones en el mapa (' + await pg.locator('.mi').count() + ')');
   await pg.screenshot({ path: SHOTS + '/1-mapa.png' });
   await pg.click('#btnSeguir');
   await pg.click('#btnRun'); ok(/Falta completar/.test(await pg.textContent('#fb1')), 'la misión 1 NO viene resuelta');
@@ -98,6 +98,17 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   ok(/pila/.test(g19) && /Tiró las pilas/.test(g19), 'm19 explica GROUP BY y HAVING: ' + g19.slice(0, 80));
   await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => abrirMision('m17')); await pg.click('details.aprende summary'); await pg.click('[data-ej]');
   ok(await pg.locator('.ej table').count() === 2, 'el ejemplo de la lección muestra antes y después con datos reales');
+  // repaso del día
+  await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => { st.repasoDia = ''; pintarMapa(); });
+  ok(await pg.locator('#repaso [data-repaso]').count() === 1, 'aparece el repaso del día');
+  const idR = await pg.getAttribute('#repaso [data-repaso]', 'data-repaso'); await pg.click('#repaso [data-repaso]');
+  ok(await pg.evaluate(() => edM.modo === 'libre' && /Repaso/.test(document.querySelector('#enunciado .etq').textContent)), 'el repaso abre sin andamios');
+  const xpA = await pg.evaluate(() => st.xp);
+  await pg.evaluate((q) => { edM.libre.set(q); edM.libre.foco(); }, await pg.evaluate(() => actual.sol)); await pg.click('#btnRun'); await pg.waitForSelector('#ganaste .premio');
+  ok(await pg.evaluate(() => st.xp) === xpA + 5, 'el repaso da +5 XP ' + idR);
+  await pg.click('#ganaste [data-mapa]'); await pg.evaluate((i) => abrirMision(i, true), idR);
+  await pg.evaluate((q) => { edM.libre.set(q); edM.libre.foco(); }, await pg.evaluate(() => actual.sol)); await pg.click('#btnRun'); await pg.waitForSelector('#ganaste .premio');
+  ok(await pg.evaluate(() => st.xp) === xpA + 5, 'el repaso da XP una sola vez por día');
   // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
   const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
   const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };

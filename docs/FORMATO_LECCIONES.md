@@ -1,0 +1,27 @@
+# El formato de aprendizaje de Elevate
+
+Pensado para una pausa de 5 minutos (la de pucho, en vez de scrollear). Sirve igual para SQL, Python, APIs, BigQuery o lo que venga: cada rama nueva reutiliza este molde.
+
+## La pieza: una misión de 5 minutos
+1. **Historia** (1–2 líneas, con un problema que se siente real).
+2. **Lección plegada de 1 minuto**: una *idea* con metáfora (pilas, colador, BUSCARV…), un *ejemplo que se ejecuta con datos reales* (antes → después) y una *receta* corta.
+3. **Ejercicio con andamio decreciente**: huecos `___` → consulta a medias → hoja en blanco.
+4. **Corrección con explicación**: dice qué falta (filas, columnas, orden), traduce los errores a lenguaje humano, y no regala la respuesta (un test lo vigila).
+5. **«Cómo la resolvió el motor, paso a paso»** al ganar: enseña el orden real de ejecución.
+6. **Pistas** que cuestan la mitad del XP si se usa la solución, sin culpa.
+
+## El ritmo de una rama
+- **Nivel** = 1 concepto nuevo, 3–7 misiones, un **jefe** que mezcla todo (XP doble).
+- **Repaso del día** (spaced repetition): una misión ya hecha, desde cero, +5 XP por día.
+- **Misión libre** al final de cada bloque: «armá lo que vos usarías de verdad».
+- XP, niveles, racha **semanal** (sin culpa), logros, sábado con XP doble y aviso a las 10:00.
+
+## Cómo se agrega contenido
+Una misión es un objeto en `src/misiones.js`:
+`id, nivel, titulo, historia, idea, ejemplo{antes,tAntes,sql,tDespues}, aprende (receta), base (con ___), sol, pistas[], orden/clave/jefe/libre`.
+`tests/misiones.test.js` corre cada una contra la base real: la solución pasa, una versión «de alumno» pasa, un error típico no pasa, el ejemplo de la lección corre y el enunciado no regala la respuesta.
+
+## Para una rama nueva (Python, APIs, IA, BigQuery…)
+- Mismo molde: historia → lección → ejercicio con andamio → corrección → explicación.
+- Lo que cambia es el **motor de práctica**: SQL corre en el navegador con SQLite; Python puede correr con Pyodide (también sin internet); APIs/IA/BigQuery necesitan sandboxes simulados o ejercicios de «leé y completá» con respuestas verificables.
+- Cada nodo del árbol de habilidades, al completarse, habilita **cursos gratuitos recomendados** para seguir (ver propuesta en el hilo).

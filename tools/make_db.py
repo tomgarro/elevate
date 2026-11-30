@@ -38,7 +38,7 @@ def main():
         db.execute('INSERT INTO juegos VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (
             int(f['appid']), f['name'], f['release_date'], int(f['release_date'][:4]),
             f['developer'].split(';')[0], f['publisher'].split(';')[0], int(f['required_age']), float(f['price']),
-            pos, neg, round(int(f['average_playtime']) / 60, 1), int(mn), int(mx), int(f['achievements']),
+            pos, neg, (round(int(f['average_playtime']) / 60, 1) or None), int(mn), int(mx), int(f['achievements']),
             int('windows' in plat), int('mac' in plat), int('linux' in plat)))
         db.executemany('INSERT INTO generos VALUES (?,?)', [(int(f['appid']), g) for g in gen])
         db.executemany('INSERT INTO etiquetas VALUES (?,?)', [(int(f['appid']), t) for t in f['steamspy_tags'].split(';') if t])
