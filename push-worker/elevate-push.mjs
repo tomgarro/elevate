@@ -138,15 +138,27 @@ async function todas(env) {
 }
 
 
-/** Une dos estados de progreso: nunca se pierde nada (misiones, logros y semanas se suman; XP y contadores, el mayor). */
+/** Une dos estados de progreso (v2). Misma lógica que src/sync.js (un test las compara).
+ *  Lo hecho se suma salvo lo «olvidado» (borrados[clave] = hora del olvido: mata lo hecho antes); XP = suma de lo hecho + secreto + repasos + base;
+ *  puntos de restauración: los últimos 8 de todos los dispositivos. */
 function unir(a, b) {
   a = a || {}; b = b || {};
-  const o = { v: 1, hechas: { ...(b.hechas || {}), ...(a.hechas || {}) }, logros: { ...(b.logros || {}), ...(a.logros || {}) } };
-  for (const k of Object.keys(b.hechas || {})) if (!(a.hechas || {})[k]) o.hechas[k] = b.hechas[k];
-  o.semanas = [...new Set([...(a.semanas || []), ...(b.semanas || [])])].slice(-520);
-  const suma = Object.values(o.hechas).reduce((t, h) => t + ((h && h.xp) | 0), 0) + (o.logros.arqueo ? 50 : 0);
-  o.xp = Math.max(suma, a.xp | 0, b.xp | 0);
-  o.errores = Math.max(a.errores | 0, b.errores | 0); o.lab = Math.max(a.lab | 0, b.lab | 0);
+  const hs = {}, bor = {}, lg = {};
+  for (const x of [b, a]) {
+    for (const [k, e] of Object.entries(x.hechas || {})) if (!hs[k] || (e.fecha || 0) >= (hs[k].fecha || 0)) hs[k] = e;
+    for (const [k, t] of Object.entries(x.borrados || {})) bor[k] = Math.max(bor[k] || 0, t || 0);
+    for (const [k, t] of Object.entries(x.logros || {})) if (!lg[k]) lg[k] = t;
+  }
+  for (const k of Object.keys(hs)) if (bor[k] && (hs[k].fecha || 0) <= bor[k]) delete hs[k];
+  const sem = [...new Set([...(a.semanas || []), ...(b.semanas || [])])].sort();
+  const vistos = new Set(), pl = [];
+  for (const p of [...(a.puntos || []), ...(b.puntos || [])]) if (p && p.ts && !vistos.has(p.ts)) { vistos.add(p.ts); pl.push(p); }
+  pl.sort((x, y) => y.ts - x.ts);
+  const o = { v: 2, hechas: hs, borrados: bor, logros: lg, semanas: sem.slice(-520), puntos: pl.slice(0, 8),
+    errores: Math.max(a.errores | 0, b.errores | 0), lab: Math.max(a.lab | 0, b.lab | 0), repasos: Math.max(a.repasos | 0, b.repasos | 0) };
+  const calc = Object.values(hs).reduce((t, h) => t + ((h && h.xp) | 0), 0) + (lg.arqueo ? 50 : 0);
+  if (a.v >= 2 || b.v >= 2) { o.xpBase = Math.max(a.v >= 2 ? a.xpBase | 0 : 0, b.v >= 2 ? b.xpBase | 0 : 0); o.xp = calc + 5 * o.repasos + o.xpBase; }
+  else { o.xpBase = 0; o.xp = Math.max(calc, a.xp | 0, b.xp | 0); }
   return o;
 }
 
@@ -178,7 +190,7 @@ export default {
       const id = 'prog:' + (await clave(k)).slice(4), previo = await env.SUBS.get(id, 'json');
       let m = previo || null;
       if (b.p) {
-        if (JSON.stringify(b.p).length > 60000) return json({ ok: false, error: 'grande' }, 413, req);
+        if (JSON.stringify(b.p).length > 120000) return json({ ok: false, error: 'grande' }, 413, req);
         m = unir(b.p, previo);
         await env.SUBS.put(id, JSON.stringify(m));
       }
