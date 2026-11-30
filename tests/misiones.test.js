@@ -103,3 +103,30 @@ const MAL = {
   console.log(MISIONES.length + ' misiones · ' + total + ' XP sin sábados → nivel ' + Motor.nivelDe(total) + ' · con sábados ' + Motor.nivelDe(total * 2));
   console.log(fallas ? fallas + ' fallas' : 'todo OK'); process.exit(fallas ? 1 : 0);
 })();
+
+/* ── Árbol de habilidades ── */
+{
+  const { RAMAS, Arbol } = require(R('src', 'arbol.js'));
+  const ids = new Set(Arbol.nodos().map(n => n.id)); let ok = true;
+  Arbol.nodos().forEach(n => {
+    n.req.forEach(r => { if (!ids.has(r)) { ok = false; console.log('req inexistente', n.id, r); } });
+    if (!n.cursos.length || n.cursos.some(c => !/^https:\/\//.test(c.url))) { ok = false; console.log('cursos mal', n.id); }
+    if (n.modo === 'guia' && !(n.xp > 0)) { ok = false; console.log('sin xp', n.id); }
+    if (n.modo === 'jugable' && !n.niveles.every(v => ctx.N.some(x => x.n === v))) { ok = false; console.log('nivel inexistente', n.id); }
+  });
+  if (ids.size !== Arbol.nodos().length) { ok = false; console.log('ids repetidos'); }
+  // niveles jugables cubren 1-12 una sola vez
+  const cub = [].concat(...Arbol.nodos().filter(n => n.modo === 'jugable').map(n => n.niveles)).sort((a, b) => a - b).join();
+  if (cub !== '1,2,3,4,5,6,7,8,9,10,11,12') { ok = false; console.log('niveles sql mal cubiertos', cub); }
+  // estados
+  const st = { hechas: {} };
+  const e = id => Arbol.estado(Arbol.porId(id), st, ctx.M);
+  if (e('sql-base') !== 'abierto' || e('sql-resumir') !== 'bloqueado' || e('bq-base') !== 'bloqueado' || e('py-base') !== 'abierto') { ok = false; console.log('estados iniciales'); }
+  ctx.M.filter(m => m.nivel <= 5).forEach(m => st.hechas[m.id] = { xp: 1 });
+  if (e('sql-base') !== 'hecho' || e('sql-resumir') !== 'hecho' || e('sql-unir') !== 'abierto' || e('bq-base') !== 'abierto') { ok = false; console.log('estados tras niveles 1-5'); }
+  st.hechas['n:py-base'] = { xp: 60 };
+  if (e('py-base') !== 'hecho' || e('api-base') !== 'abierto' || e('ia-api') !== 'bloqueado') { ok = false; console.log('estados guía'); }
+  if (Motor.logrosNuevos({ hechas: {}, logros: {}, semanas: [] }, ctx.M, new Date(), 1).indexOf('raiz') < 0) { ok = false; console.log('logro raiz'); }
+  if (Motor.logrosNuevos({ hechas: { 'n:py-base': { xp: 60, fecha: 1 } }, logros: {}, semanas: [] }, ctx.M, new Date(), 0).indexOf('primero') >= 0) { ok = false; console.log('nodo cuenta como misión'); }
+  console.log(ok ? 'árbol OK (' + ids.size + ' nodos)' : 'ÁRBOL FALLA'); if (!ok) process.exitCode = 1;
+}

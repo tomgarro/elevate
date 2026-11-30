@@ -25,3 +25,8 @@ Una misión es un objeto en `src/misiones.js`:
 - Mismo molde: historia → lección → ejercicio con andamio → corrección → explicación.
 - Lo que cambia es el **motor de práctica**: SQL corre en el navegador con SQLite; Python puede correr con Pyodide (también sin internet); APIs/IA/BigQuery necesitan sandboxes simulados o ejercicios de «leé y completá» con respuestas verificables.
 - Cada nodo del árbol de habilidades, al completarse, habilita **cursos gratuitos recomendados** para seguir (ver propuesta en el hilo).
+
+## Árbol de habilidades (src/arbol.js)
+- `RAMAS` → nodos con `req` (requisitos, pueden cruzar ramas). Rama `jugable`: nodo = niveles de misiones (`niveles`), cursos gratis como premio al completarlo. Rama `guia`: sin práctica propia; el nodo muestra el curso y se marca a mano (`xp`), se guarda como `st.hechas['n:<id>']` (así sincroniza sin tocar el Worker).
+- Para una rama jugable nueva: crear su motor/misiones, y pasar su rama a `modo: 'jugable'`.
+- Los links son páginas raíz de cada curso; revisarlos de vez en cuando.

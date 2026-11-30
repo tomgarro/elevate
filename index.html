@@ -63,6 +63,7 @@ main.wrap{padding-top:36px;padding-bottom:56px}
 .btn.oro:hover{background:#e6e6e3;border-color:#e6e6e3}
 .btn.chico{height:34px;padding:0 14px;font-size:13px;color:var(--tx2)}
 .btn.chico:hover{color:var(--tx)}
+.btn.chico.oro,.btn.chico.oro:hover{color:#08090a}
 .btn:disabled{opacity:.4;cursor:default}
 .btn kbd{font:400 11px var(--mono);opacity:.55}
 /* mapa */
@@ -205,6 +206,13 @@ td.nulo{color:var(--tx3);font-style:italic}
 .nuevo-logro svg{width:22px;height:22px;flex:none}
 @media (prefers-reduced-motion:reduce){.premio .marca::before,.premio .marca::after{animation:none;opacity:0}.premio,.loot a{animation:none}}
 /* logros */
+.rama-arbol{margin-top:14px}.rama-arbol .cab{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.rama-arbol h3{margin:0;font-size:17px;font-weight:500}.rama-arbol .cnt{margin-left:auto;font:400 12px var(--mono);color:var(--tx3)}
+.nodo{position:relative;padding:12px 0 12px 30px;border-top:1px solid var(--line)}.nodo:first-of-type{border-top:0}
+.nodo::before{content:"";position:absolute;left:5px;top:19px;width:11px;height:11px;border-radius:50%;border:1px solid var(--tx3);background:var(--bg)}
+.nodo.hecho::before{background:var(--w);border-color:var(--w)}.nodo.abierto::before{border-color:var(--w);box-shadow:0 0 0 3px rgba(255,255,255,.12)}.nodo.bloqueado{opacity:.5}
+.nodo b{font-weight:500}.nodo .nd{color:var(--tx2);font-size:13px;margin-top:2px}.nodo .falta{font-size:12px;color:var(--tx3);margin-top:4px}
+.cursos{margin-top:10px;display:grid;gap:6px}.cursos a{display:block;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--tx);text-decoration:none;font-size:14px}.cursos a:hover{border-color:var(--w)}.cursos a small{display:block;color:var(--tx3);font-size:12px;margin-top:2px}
+.nodo .acc{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .logros{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .logro{display:flex;gap:14px;align-items:center;padding:16px}
 .logro .l-ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);flex:none;color:var(--tx)}
@@ -238,6 +246,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
     <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.1 -6.6 345.1 345.1" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 248Q130.41 248 136.35 247.28V256.31C144.36 261.28 149.71 270.17 149.71 280.3C149.71 295.88 137.08 308.5 121.5 308.5C105.92 308.5 93.29 295.88 93.29 280.3C93.29 270.17 98.64 261.28 106.65 256.31V246.34Q114.95 248 123.97 248ZM121.5 23.4 160.1 62H136.35V81.97Q129.65 81 122.32 81Q114.17 81 106.65 82.44V62H82.9ZM83.11 148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56Z"/></svg><span>Elevate</span></div>
     <nav id="nav">
       <button data-v="mapa" class="on">Misiones</button>
+      <button data-v="arbol">Árbol</button>
       <button data-v="lab">Laboratorio</button>
       <button data-v="logros">Logros</button>
     </nav>
@@ -302,6 +311,11 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
     </div>
   </section>
 
+  <section class="vista" id="v-arbol">
+    <div class="card hero"><div><div class="rama lab">Tu árbol de habilidades</div><h1 id="arbolTit">Cada nodo que cerrás te acerca al oficio.</h1><p class="muted">En SQL se completa jugando y el premio son cursos gratis para seguir afuera. En el resto, hacés el curso gratis que te sugiero y marcás el nodo (+XP).</p></div></div>
+    <div id="arbol"></div>
+  </section>
+
   <section class="vista" id="v-logros">
     <div class="stats" id="stats"></div>
     <div class="logros" id="logros"></div>
@@ -349,7 +363,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 2.0.0 · Tipografía Google Sans (OFL)</p>
+        <p>Versión 2.1.0 · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
         <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
@@ -1024,11 +1038,13 @@ var Motor = (function () {
     { id: 'todo', ico: 'crown', nombre: 'Dueño del cofre', desc: 'Todas las misiones.' },
     { id: 'repaso', ico: 'flame', nombre: 'Memoria de elefante', desc: '5 repasos del día hechos.' },
     { id: 'ventanas', ico: 'compass', nombre: 'Mirar por la ventana', desc: 'Terminaste el nivel de funciones ventana.' },
+    { id: 'raiz', ico: 'compass', nombre: 'Primera raíz', desc: 'Completaste un nodo del árbol.' },
+    { id: 'bosque', ico: 'crown', nombre: 'Bosque', desc: '6 nodos del árbol completos.' },
     { id: 'arqueo', ico: 'urn', nombre: '???', desc: 'Secreto.', oculto: true }
   ];
   /** Logros nuevos según el estado. `ahora` es la fecha local. */
-  function logrosNuevos(st, misiones, ahora) {
-    var h = st.hechas || {}, ids = Object.keys(h), ya = st.logros || {}, out = [];
+  function logrosNuevos(st, misiones, ahora, nodos) {
+    var h = st.hechas || {}, ids = Object.keys(h).filter(function (k) { return k.indexOf('n:') !== 0; }), ya = st.logros || {}, out = [];
     function chk(id, c) { if (!ya[id] && c) out.push(id); }
     chk('primero', ids.length >= 1);
     chk('sabado', ids.some(function (i) { var d = new Date(h[i].fecha); return d.getDay() === 6 && d.getHours() < 13; }));
@@ -1041,6 +1057,8 @@ var Motor = (function () {
     chk('nivel5', nivelDe(st.xp || 0) >= 5);
     chk('repaso', (st.repasos || 0) >= 5);
     chk('ventanas', misiones.filter(function (x) { return x.nivel === 12; }).every(function (x) { return h[x.id]; }));
+    chk('raiz', (nodos || 0) >= 1);
+    chk('bosque', (nodos || 0) >= 6);
     chk('todo', misiones.every(function (m) { return h[m.id]; }));
     return out;
   }
@@ -1049,9 +1067,82 @@ var Motor = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
 </script>
+<script>/* Árbol de habilidades de Elevate. Datos + lógica pura (se prueba en Node).
+   Rama "jugable": el nodo se completa jugando misiones y los cursos aparecen como PREMIO al terminarlo.
+   Rama "guía": todavía no tiene práctica propia; el nodo muestra el curso gratis y lo marcás vos al terminarlo (+XP). */
+var CURSO = function (t, por, url, nota) { return { t: t, por: por, url: url, nota: nota || '' }; };
+var RAMAS = [
+  { id: 'sql', nombre: 'SQL', modo: 'jugable', tema: 'Botín de Steam', nodos: [
+    { id: 'sql-base', titulo: 'Leer y filtrar', desc: 'SELECT, WHERE, ORDER BY y cuentas.', niveles: [1, 2, 3, 4], req: [],
+      cursos: [CURSO('Intro to SQL', 'Kaggle Learn', 'https://www.kaggle.com/learn/intro-to-sql', 'Corto, con ejercicios en el navegador'), CURSO('SQLBolt', 'SQLBolt', 'https://sqlbolt.com/', 'Lecciones interactivas de 5 minutos')] },
+    { id: 'sql-resumir', titulo: 'Resumir datos', desc: 'COUNT, AVG, GROUP BY, HAVING.', niveles: [5], req: ['sql-base'],
+      cursos: [CURSO('SQL Tutorial', 'Mode', 'https://mode.com/sql-tutorial', 'Pensado para analistas, con casos reales')] },
+    { id: 'sql-unir', titulo: 'Unir tablas', desc: 'JOIN, LEFT JOIN y etiquetas.', niveles: [6, 10], req: ['sql-resumir'],
+      cursos: [CURSO('Advanced SQL', 'Kaggle Learn', 'https://www.kaggle.com/learn/advanced-sql', 'JOIN y UNION a escala, sobre BigQuery')] },
+    { id: 'sql-pro', titulo: 'Consultas de analista', desc: 'CASE, subconsultas, WITH, texto y fechas.', niveles: [7, 8, 9, 11], req: ['sql-unir'],
+      cursos: [CURSO('Data Cleaning', 'Kaggle Learn', 'https://www.kaggle.com/learn/data-cleaning', 'Limpiar datos sucios, el trabajo real')] },
+    { id: 'sql-ventanas', titulo: 'Funciones ventana', desc: 'OVER, ROW_NUMBER, LAG.', niveles: [12], req: ['sql-pro'],
+      cursos: [CURSO('Window functions', 'Documentación de SQLite', 'https://www.sqlite.org/windowfunctions.html', 'La referencia oficial, con ejemplos')] }
+  ] },
+  { id: 'py', nombre: 'Python', modo: 'guia', tema: 'Automatizar y analizar', nodos: [
+    { id: 'py-base', titulo: 'Python desde cero', desc: 'Variables, listas, funciones. Lo que olvidaste del curso de 2025.', req: [], xp: 60,
+      cursos: [CURSO('Python', 'Kaggle Learn', 'https://www.kaggle.com/learn/python', '5 horas, ejercicios en el navegador'), CURSO('Scientific Computing with Python', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/scientific-computing-with-python/')] },
+    { id: 'py-datos', titulo: 'Datos con pandas', desc: 'Lo que hacés en Sheets y SQL, pero en código.', req: ['py-base'], xp: 60,
+      cursos: [CURSO('Pandas', 'Kaggle Learn', 'https://www.kaggle.com/learn/pandas', 'Corto y directo')] },
+    { id: 'py-auto', titulo: 'Automatizar tareas', desc: 'Archivos, planillas, mails: que lo haga el script.', req: ['py-base'], xp: 60,
+      cursos: [CURSO('Automate the Boring Stuff', 'Al Sweigart (libro online gratis)', 'https://automatetheboringstuff.com/')] }
+  ] },
+  { id: 'api', nombre: 'APIs e integraciones', modo: 'guia', tema: 'Conectar sistemas', nodos: [
+    { id: 'api-base', titulo: 'Qué es una API', desc: 'Pedidos, respuestas, JSON y códigos de estado.', req: ['py-base'], xp: 60,
+      cursos: [CURSO('Back End Development and APIs', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/back-end-development-and-apis/'), CURSO('Using the Fetch API', 'MDN', 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch')] },
+    { id: 'api-uso', titulo: 'Consumir APIs', desc: 'Traer datos reales con Python y probar con Postman.', req: ['api-base'], xp: 60,
+      cursos: [CURSO('Postman Learning Center', 'Postman', 'https://learning.postman.com/'), CURSO('Requests: HTTP para humanos', 'Documentación oficial', 'https://requests.readthedocs.io/')] },
+    { id: 'api-int', titulo: 'Integrar herramientas', desc: 'Webhooks, Apps Script y flujos automáticos.', req: ['api-uso'], xp: 80,
+      cursos: [CURSO('Apps Script', 'Google for Developers', 'https://developers.google.com/apps-script/overview', 'Ya lo usás: acá lo llevás a otro nivel'), CURSO('n8n Docs', 'n8n', 'https://docs.n8n.io/', 'Automatizaciones visuales, se puede autoalojar gratis')] }
+  ] },
+  { id: 'ia', nombre: 'Inteligencia artificial', modo: 'guia', tema: 'Construir con modelos', nodos: [
+    { id: 'ia-base', titulo: 'Prompts y modelos', desc: 'Cómo pedirle bien a un modelo y qué puede fallar.', req: [], xp: 60,
+      cursos: [CURSO('Prompting Guide', 'DAIR.AI', 'https://www.promptingguide.ai/'), CURSO('Short courses', 'DeepLearning.AI', 'https://www.deeplearning.ai/short-courses/', 'Cursos cortos, muchos gratis')] },
+    { id: 'ia-api', titulo: 'Usar la API de un modelo', desc: 'Llamar a un modelo desde tu código.', req: ['ia-base', 'api-base'], xp: 80,
+      cursos: [CURSO('Build with Claude', 'Anthropic', 'https://docs.claude.com/en/docs/build-with-claude/overview', 'Documentación oficial'), CURSO('LLM Course', 'Hugging Face', 'https://huggingface.co/learn/llm-course')] },
+    { id: 'ia-agentes', titulo: 'Agentes y datos propios', desc: 'Herramientas, memoria y buscar en tus documentos.', req: ['ia-api'], xp: 100,
+      cursos: [CURSO('Cursos de agentes y RAG', 'DeepLearning.AI', 'https://www.deeplearning.ai/short-courses/', 'Buscá «agents» o «RAG» en la lista')] }
+  ] },
+  { id: 'bq', nombre: 'BigQuery', modo: 'guia', tema: 'SQL a escala', nodos: [
+    { id: 'bq-base', titulo: 'Tu primer BigQuery', desc: 'Consultar datasets públicos sin poner tarjeta.', req: ['sql-resumir'], xp: 60,
+      cursos: [CURSO('BigQuery sandbox', 'Google Cloud', 'https://cloud.google.com/bigquery/docs/sandbox', 'Gratis y sin tarjeta'), CURSO('Consultar un dataset público', 'Google Cloud', 'https://cloud.google.com/bigquery/docs/quickstarts/query-public-dataset-console')] },
+    { id: 'bq-pro', titulo: 'BigQuery en serio', desc: 'Particiones, costos y consultas eficientes.', req: ['bq-base', 'sql-pro'], xp: 80,
+      cursos: [CURSO('Cloud Skills Boost', 'Google Cloud', 'https://www.cloudskillsboost.google/', 'Parte del catálogo es gratis')] }
+  ] },
+  { id: 'bd', nombre: 'Big data', modo: 'guia', tema: 'Datos que no entran en una planilla', nodos: [
+    { id: 'bd-base', titulo: 'Cómo se procesa lo enorme', desc: 'Spark, procesamiento distribuido y por qué existe.', req: ['bq-base'], xp: 80,
+      cursos: [CURSO('Quick Start', 'Apache Spark', 'https://spark.apache.org/docs/latest/quick-start.html')] },
+    { id: 'bd-pipe', titulo: 'Pipelines de datos', desc: 'Mover y transformar datos de punta a punta.', req: ['bd-base', 'py-datos'], xp: 100,
+      cursos: [CURSO('Data Engineering Zoomcamp', 'DataTalks.Club', 'https://github.com/DataTalksClub/data-engineering-zoomcamp', 'Curso completo y gratuito')] }
+  ] }
+];
+var Arbol = (function () {
+  function nodos() { var o = []; RAMAS.forEach(function (r) { r.nodos.forEach(function (n) { n.rama = r.id; n.modo = r.modo; o.push(n); }); }); return o; }
+  function porId(id) { return nodos().filter(function (n) { return n.id === id; })[0]; }
+  /** ¿Terminado? Jugable: todas las misiones de sus niveles. Guía: marcado a mano (clave n:<id> en hechas). */
+  function hecho(n, st, misiones) {
+    if (n.modo === 'jugable') return n.niveles.every(function (nv) { return misiones.filter(function (m) { return m.nivel === nv; }).every(function (m) { return st.hechas[m.id]; }); });
+    return !!st.hechas['n:' + n.id];
+  }
+  /** 'hecho' | 'abierto' | 'bloqueado'. Abierto = todos sus requisitos están hechos. */
+  function estado(n, st, misiones) {
+    if (hecho(n, st, misiones)) return 'hecho';
+    return n.req.every(function (r) { return hecho(porId(r), st, misiones); }) ? 'abierto' : 'bloqueado';
+  }
+  function faltan(n, st, misiones) { return n.req.filter(function (r) { return !hecho(porId(r), st, misiones); }).map(function (r) { return porId(r).titulo; }); }
+  function totalHechos(st, misiones) { return nodos().filter(function (n) { return hecho(n, st, misiones); }).length; }
+  return { nodos: nodos, porId: porId, hecho: hecho, estado: estado, faltan: faltan, totalHechos: totalHechos };
+})();
+if (typeof module !== 'undefined') module.exports = { RAMAS: RAMAS, Arbol: Arbol };
+</script>
 <script>
 'use strict';
-var VERSION = '2.0.0';
+var VERSION = '2.1.0';
 var PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -1272,7 +1363,7 @@ function pintarMapa() {
   var rp = repasoDelDia(), hecho = st.repasoDia === hoy();
   $('#repaso').innerHTML = rp ? '<div class="card repaso"><div><span class="lab">Repaso del día · 3 minutos</span><div class="rt">' + esc(rp.titulo) + '</div><div class="muted" style="font-size:13px">' + (hecho ? 'Ya hiciste el repaso de hoy. Podés repetirlo cuando quieras.' : 'La misma misión, pero desde cero y sin huecos. Repasar es lo que hace que no se te olvide. +5 XP.') + '</div></div><button class="btn' + (hecho ? '' : ' oro') + '" data-repaso="' + rp.id + '">' + (hecho ? 'Repasar de nuevo' : 'Repasar') + '</button></div>' : '';
   $('#niveles').innerHTML = h;
-  var sig = siguiente(), total = Object.keys(st.hechas).length;
+  var sig = siguiente(), total = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }).length;
   $('#btnSeguir').textContent = sig ? (total ? 'Seguir: ' + sig.titulo : 'Empezar') : 'Ir al Laboratorio';
   if (total) { $('#heroTit').textContent = sig ? 'Próxima: ' + sig.titulo : '¡Vaciaste el cofre!'; $('#heroSub').textContent = total + ' de ' + MISIONES.length + ' misiones · ' + (esSabado() ? 'hoy es sábado: XP doble' : 'cuando tengas 5 minutos'); }
 }
@@ -1416,7 +1507,7 @@ $('#capa').addEventListener('click', function (e) {
 });
 function cerrarPremio() { $('#capa').classList.remove('on'); }
 function chequearLogros(silencioso) {
-  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date());
+  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date(), Arbol.totalHechos(st, MISIONES));
   nuevos.forEach(function (id) { st.logros[id] = Date.now(); });
   if (nuevos.length) { guardar(); if (!silencioso) nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; toast('Logro: ' + l.nombre); }); }
   return nuevos;
@@ -1442,9 +1533,40 @@ function ejecutarLab() {
   guardar(); chequearLogros(); fb('fb2'); huevo(sql, out); pintarTabla('res2', out);
 }
 
+/* ── Árbol de habilidades ── */
+function pintarArbol() {
+  var h = '';
+  RAMAS.forEach(function (r) {
+    var hechos = r.nodos.filter(function (n) { return Arbol.hecho(n, st, MISIONES); }).length;
+    h += '<div class="card rama-arbol"><div class="cab"><h3>' + esc(r.nombre) + '</h3><span class="muted" style="font-size:13px">' + esc(r.tema) + '</span><span class="cnt">' + hechos + '/' + r.nodos.length + '</span></div>';
+    r.nodos.forEach(function (n) {
+      n.rama = r.id; n.modo = r.modo;
+      var e = Arbol.estado(n, st, MISIONES), mostrar = r.modo === 'jugable' ? e === 'hecho' : e !== 'bloqueado';
+      h += '<div class="nodo ' + e + '"><b>' + esc(n.titulo) + '</b><div class="nd">' + esc(n.desc) + '</div>';
+      if (e === 'bloqueado') h += '<div class="falta">Primero: ' + Arbol.faltan(n, st, MISIONES).map(esc).join(', ') + '</div>';
+      if (r.modo === 'jugable' && e === 'abierto') h += '<div class="acc"><button class="btn chico" data-ir="mapa">Ir a las misiones</button><span class="muted" style="font-size:12px">Al terminar sus misiones se abren los cursos.</span></div>';
+      if (mostrar) h += '<div class="cursos">' + n.cursos.map(function (c) { return '<a href="' + c.url + '" target="_blank" rel="noopener"><b>' + esc(c.t) + '</b> · ' + esc(c.por) + (c.nota ? '<small>' + esc(c.nota) + '</small>' : '') + '</a>'; }).join('') + '</div>';
+      if (r.modo === 'guia' && e === 'abierto') h += '<div class="acc"><button class="btn chico oro" data-nodo="' + n.id + '">Terminé: marcar nodo (+' + n.xp + ' XP)</button></div>';
+      if (r.modo === 'guia' && e === 'hecho') h += '<div class="falta">Completado · +' + (st.hechas['n:' + n.id] || {}).xp + ' XP</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  $('#arbol').innerHTML = h;
+  $('#arbolTit').textContent = Arbol.totalHechos(st, MISIONES) + ' de ' + Arbol.nodos().length + ' nodos completos.';
+}
+$('#arbol').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-nodo]'); if (!b) return;
+  var n = Arbol.porId(b.dataset.nodo); if (!n || st.hechas['n:' + n.id]) return;
+  var nvAntes = Motor.nivelDe(st.xp);
+  st.xp += n.xp; st.hechas['n:' + n.id] = { xp: n.xp, fecha: Date.now(), nodo: 1 };
+  guardar(); pintarBarra(); toast('Nodo completo: ' + n.titulo + ' · +' + n.xp + ' XP' + (Motor.nivelDe(st.xp) > nvAntes ? ' · subiste de nivel' : ''));
+  chequearLogros(false); pintarArbol(); sincronizar();
+});
+
 /* ── Logros ── */
 function pintarLogros() {
-  var hc = Object.keys(st.hechas), r = Motor.racha(st.semanas, new Date());
+  var hc = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }), r = Motor.racha(st.semanas, new Date());
   $('#stats').innerHTML = [[st.xp, 'XP'], [Motor.nivelDe(st.xp), 'nivel · ' + Motor.titulo(Motor.nivelDe(st.xp))], [hc.length + '/' + MISIONES.length, 'misiones'], [r, r === 1 ? 'semana de racha' : 'semanas de racha']].map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
   $('#logros').innerHTML = Motor.LOGROS.filter(function (l) { return !l.oculto || st.logros[l.id]; }).map(function (l) {
     var ok = st.logros[l.id], nom = l.id === 'arqueo' ? 'Arqueólogo' : l.nombre, desc = l.id === 'arqueo' ? 'Miraste debajo del piso.' : l.desc;
@@ -1458,6 +1580,7 @@ function ir(v) {
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'mision' && b.dataset.v === 'mapa')); });
   if (v === 'mapa') pintarMapa();
   if (v === 'logros') pintarLogros();
+  if (v === 'arbol') pintarArbol();
   if (v === 'ajustes') pintarAjustes();
   if (v === 'lab') setTimeout(function () { ed2.foco(); }, 50);
 }

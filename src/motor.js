@@ -81,11 +81,13 @@ var Motor = (function () {
     { id: 'todo', ico: 'crown', nombre: 'Dueño del cofre', desc: 'Todas las misiones.' },
     { id: 'repaso', ico: 'flame', nombre: 'Memoria de elefante', desc: '5 repasos del día hechos.' },
     { id: 'ventanas', ico: 'compass', nombre: 'Mirar por la ventana', desc: 'Terminaste el nivel de funciones ventana.' },
+    { id: 'raiz', ico: 'compass', nombre: 'Primera raíz', desc: 'Completaste un nodo del árbol.' },
+    { id: 'bosque', ico: 'crown', nombre: 'Bosque', desc: '6 nodos del árbol completos.' },
     { id: 'arqueo', ico: 'urn', nombre: '???', desc: 'Secreto.', oculto: true }
   ];
   /** Logros nuevos según el estado. `ahora` es la fecha local. */
-  function logrosNuevos(st, misiones, ahora) {
-    var h = st.hechas || {}, ids = Object.keys(h), ya = st.logros || {}, out = [];
+  function logrosNuevos(st, misiones, ahora, nodos) {
+    var h = st.hechas || {}, ids = Object.keys(h).filter(function (k) { return k.indexOf('n:') !== 0; }), ya = st.logros || {}, out = [];
     function chk(id, c) { if (!ya[id] && c) out.push(id); }
     chk('primero', ids.length >= 1);
     chk('sabado', ids.some(function (i) { var d = new Date(h[i].fecha); return d.getDay() === 6 && d.getHours() < 13; }));
@@ -98,6 +100,8 @@ var Motor = (function () {
     chk('nivel5', nivelDe(st.xp || 0) >= 5);
     chk('repaso', (st.repasos || 0) >= 5);
     chk('ventanas', misiones.filter(function (x) { return x.nivel === 12; }).every(function (x) { return h[x.id]; }));
+    chk('raiz', (nodos || 0) >= 1);
+    chk('bosque', (nodos || 0) >= 6);
     chk('todo', misiones.every(function (m) { return h[m.id]; }));
     return out;
   }

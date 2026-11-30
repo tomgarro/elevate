@@ -58,6 +58,7 @@ main.wrap{padding-top:36px;padding-bottom:56px}
 .btn.oro:hover{background:#e6e6e3;border-color:#e6e6e3}
 .btn.chico{height:34px;padding:0 14px;font-size:13px;color:var(--tx2)}
 .btn.chico:hover{color:var(--tx)}
+.btn.chico.oro,.btn.chico.oro:hover{color:#08090a}
 .btn:disabled{opacity:.4;cursor:default}
 .btn kbd{font:400 11px var(--mono);opacity:.55}
 /* mapa */
@@ -200,6 +201,13 @@ td.nulo{color:var(--tx3);font-style:italic}
 .nuevo-logro svg{width:22px;height:22px;flex:none}
 @media (prefers-reduced-motion:reduce){.premio .marca::before,.premio .marca::after{animation:none;opacity:0}.premio,.loot a{animation:none}}
 /* logros */
+.rama-arbol{margin-top:14px}.rama-arbol .cab{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}.rama-arbol h3{margin:0;font-size:17px;font-weight:500}.rama-arbol .cnt{margin-left:auto;font:400 12px var(--mono);color:var(--tx3)}
+.nodo{position:relative;padding:12px 0 12px 30px;border-top:1px solid var(--line)}.nodo:first-of-type{border-top:0}
+.nodo::before{content:"";position:absolute;left:5px;top:19px;width:11px;height:11px;border-radius:50%;border:1px solid var(--tx3);background:var(--bg)}
+.nodo.hecho::before{background:var(--w);border-color:var(--w)}.nodo.abierto::before{border-color:var(--w);box-shadow:0 0 0 3px rgba(255,255,255,.12)}.nodo.bloqueado{opacity:.5}
+.nodo b{font-weight:500}.nodo .nd{color:var(--tx2);font-size:13px;margin-top:2px}.nodo .falta{font-size:12px;color:var(--tx3);margin-top:4px}
+.cursos{margin-top:10px;display:grid;gap:6px}.cursos a{display:block;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--tx);text-decoration:none;font-size:14px}.cursos a:hover{border-color:var(--w)}.cursos a small{display:block;color:var(--tx3);font-size:12px;margin-top:2px}
+.nodo .acc{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .logros{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .logro{display:flex;gap:14px;align-items:center;padding:16px}
 .logro .l-ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);flex:none;color:var(--tx)}
@@ -233,6 +241,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
     <div class="logo">__LOGO_SMALL__<span>Elevate</span></div>
     <nav id="nav">
       <button data-v="mapa" class="on">Misiones</button>
+      <button data-v="arbol">Árbol</button>
       <button data-v="lab">Laboratorio</button>
       <button data-v="logros">Logros</button>
     </nav>
@@ -295,6 +304,11 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
         <div class="res" id="res2"></div>
       </div>
     </div>
+  </section>
+
+  <section class="vista" id="v-arbol">
+    <div class="card hero"><div><div class="rama lab">Tu árbol de habilidades</div><h1 id="arbolTit">Cada nodo que cerrás te acerca al oficio.</h1><p class="muted">En SQL se completa jugando y el premio son cursos gratis para seguir afuera. En el resto, hacés el curso gratis que te sugiero y marcás el nodo (+XP).</p></div></div>
+    <div id="arbol"></div>
   </section>
 
   <section class="vista" id="v-logros">
@@ -360,6 +374,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 <script>/*__SQLJS__*/</script>
 <script>/*__MISIONES__*/</script>
 <script>/*__MOTOR__*/</script>
+<script>/*__ARBOL__*/</script>
 <script>
 'use strict';
 var VERSION = '__VERSION__';
@@ -583,7 +598,7 @@ function pintarMapa() {
   var rp = repasoDelDia(), hecho = st.repasoDia === hoy();
   $('#repaso').innerHTML = rp ? '<div class="card repaso"><div><span class="lab">Repaso del día · 3 minutos</span><div class="rt">' + esc(rp.titulo) + '</div><div class="muted" style="font-size:13px">' + (hecho ? 'Ya hiciste el repaso de hoy. Podés repetirlo cuando quieras.' : 'La misma misión, pero desde cero y sin huecos. Repasar es lo que hace que no se te olvide. +5 XP.') + '</div></div><button class="btn' + (hecho ? '' : ' oro') + '" data-repaso="' + rp.id + '">' + (hecho ? 'Repasar de nuevo' : 'Repasar') + '</button></div>' : '';
   $('#niveles').innerHTML = h;
-  var sig = siguiente(), total = Object.keys(st.hechas).length;
+  var sig = siguiente(), total = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }).length;
   $('#btnSeguir').textContent = sig ? (total ? 'Seguir: ' + sig.titulo : 'Empezar') : 'Ir al Laboratorio';
   if (total) { $('#heroTit').textContent = sig ? 'Próxima: ' + sig.titulo : '¡Vaciaste el cofre!'; $('#heroSub').textContent = total + ' de ' + MISIONES.length + ' misiones · ' + (esSabado() ? 'hoy es sábado: XP doble' : 'cuando tengas 5 minutos'); }
 }
@@ -727,7 +742,7 @@ $('#capa').addEventListener('click', function (e) {
 });
 function cerrarPremio() { $('#capa').classList.remove('on'); }
 function chequearLogros(silencioso) {
-  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date());
+  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date(), Arbol.totalHechos(st, MISIONES));
   nuevos.forEach(function (id) { st.logros[id] = Date.now(); });
   if (nuevos.length) { guardar(); if (!silencioso) nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; toast('Logro: ' + l.nombre); }); }
   return nuevos;
@@ -753,9 +768,40 @@ function ejecutarLab() {
   guardar(); chequearLogros(); fb('fb2'); huevo(sql, out); pintarTabla('res2', out);
 }
 
+/* ── Árbol de habilidades ── */
+function pintarArbol() {
+  var h = '';
+  RAMAS.forEach(function (r) {
+    var hechos = r.nodos.filter(function (n) { return Arbol.hecho(n, st, MISIONES); }).length;
+    h += '<div class="card rama-arbol"><div class="cab"><h3>' + esc(r.nombre) + '</h3><span class="muted" style="font-size:13px">' + esc(r.tema) + '</span><span class="cnt">' + hechos + '/' + r.nodos.length + '</span></div>';
+    r.nodos.forEach(function (n) {
+      n.rama = r.id; n.modo = r.modo;
+      var e = Arbol.estado(n, st, MISIONES), mostrar = r.modo === 'jugable' ? e === 'hecho' : e !== 'bloqueado';
+      h += '<div class="nodo ' + e + '"><b>' + esc(n.titulo) + '</b><div class="nd">' + esc(n.desc) + '</div>';
+      if (e === 'bloqueado') h += '<div class="falta">Primero: ' + Arbol.faltan(n, st, MISIONES).map(esc).join(', ') + '</div>';
+      if (r.modo === 'jugable' && e === 'abierto') h += '<div class="acc"><button class="btn chico" data-ir="mapa">Ir a las misiones</button><span class="muted" style="font-size:12px">Al terminar sus misiones se abren los cursos.</span></div>';
+      if (mostrar) h += '<div class="cursos">' + n.cursos.map(function (c) { return '<a href="' + c.url + '" target="_blank" rel="noopener"><b>' + esc(c.t) + '</b> · ' + esc(c.por) + (c.nota ? '<small>' + esc(c.nota) + '</small>' : '') + '</a>'; }).join('') + '</div>';
+      if (r.modo === 'guia' && e === 'abierto') h += '<div class="acc"><button class="btn chico oro" data-nodo="' + n.id + '">Terminé: marcar nodo (+' + n.xp + ' XP)</button></div>';
+      if (r.modo === 'guia' && e === 'hecho') h += '<div class="falta">Completado · +' + (st.hechas['n:' + n.id] || {}).xp + ' XP</div>';
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  $('#arbol').innerHTML = h;
+  $('#arbolTit').textContent = Arbol.totalHechos(st, MISIONES) + ' de ' + Arbol.nodos().length + ' nodos completos.';
+}
+$('#arbol').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-nodo]'); if (!b) return;
+  var n = Arbol.porId(b.dataset.nodo); if (!n || st.hechas['n:' + n.id]) return;
+  var nvAntes = Motor.nivelDe(st.xp);
+  st.xp += n.xp; st.hechas['n:' + n.id] = { xp: n.xp, fecha: Date.now(), nodo: 1 };
+  guardar(); pintarBarra(); toast('Nodo completo: ' + n.titulo + ' · +' + n.xp + ' XP' + (Motor.nivelDe(st.xp) > nvAntes ? ' · subiste de nivel' : ''));
+  chequearLogros(false); pintarArbol(); sincronizar();
+});
+
 /* ── Logros ── */
 function pintarLogros() {
-  var hc = Object.keys(st.hechas), r = Motor.racha(st.semanas, new Date());
+  var hc = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }), r = Motor.racha(st.semanas, new Date());
   $('#stats').innerHTML = [[st.xp, 'XP'], [Motor.nivelDe(st.xp), 'nivel · ' + Motor.titulo(Motor.nivelDe(st.xp))], [hc.length + '/' + MISIONES.length, 'misiones'], [r, r === 1 ? 'semana de racha' : 'semanas de racha']].map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
   $('#logros').innerHTML = Motor.LOGROS.filter(function (l) { return !l.oculto || st.logros[l.id]; }).map(function (l) {
     var ok = st.logros[l.id], nom = l.id === 'arqueo' ? 'Arqueólogo' : l.nombre, desc = l.id === 'arqueo' ? 'Miraste debajo del piso.' : l.desc;
@@ -769,6 +815,7 @@ function ir(v) {
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'mision' && b.dataset.v === 'mapa')); });
   if (v === 'mapa') pintarMapa();
   if (v === 'logros') pintarLogros();
+  if (v === 'arbol') pintarArbol();
   if (v === 'ajustes') pintarAjustes();
   if (v === 'lab') setTimeout(function () { ed2.foco(); }, 50);
 }

@@ -103,12 +103,12 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   ok(await pg.locator('#repaso [data-repaso]').count() === 1, 'aparece el repaso del día');
   const idR = await pg.getAttribute('#repaso [data-repaso]', 'data-repaso'); await pg.click('#repaso [data-repaso]');
   ok(await pg.evaluate(() => edM.modo === 'libre' && /Repaso/.test(document.querySelector('#enunciado .etq').textContent)), 'el repaso abre sin andamios');
-  const xpA = await pg.evaluate(() => st.xp);
+  const xpN = await pg.evaluate(() => st.xp);
   await pg.evaluate((q) => { edM.libre.set(q); edM.libre.foco(); }, await pg.evaluate(() => actual.sol)); await pg.click('#btnRun'); await pg.waitForSelector('#ganaste .premio');
-  ok(await pg.evaluate(() => st.xp) === xpA + 5, 'el repaso da +5 XP ' + idR);
+  ok(await pg.evaluate(() => st.xp) === xpN + 5, 'el repaso da +5 XP ' + idR);
   await pg.click('#ganaste [data-mapa]'); await pg.evaluate((i) => abrirMision(i, true), idR);
   await pg.evaluate((q) => { edM.libre.set(q); edM.libre.foco(); }, await pg.evaluate(() => actual.sol)); await pg.click('#btnRun'); await pg.waitForSelector('#ganaste .premio');
-  ok(await pg.evaluate(() => st.xp) === xpA + 5, 'el repaso da XP una sola vez por día');
+  ok(await pg.evaluate(() => st.xp) === xpN + 5, 'el repaso da XP una sola vez por día');
   // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
   const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
   const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };
@@ -125,6 +125,15 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pgS.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#ganaste .premio'); await pgS.waitForTimeout(400);
   await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
   ok(await pg.evaluate((i) => !!st.hechas[i], idm), 'lo que hace el celu aparece en la PC: ' + idm);
+  await pg.click('#nav [data-v="arbol"]'); await pg.waitForSelector('#arbol .nodo');
+  ok(await pg.locator('#arbol .nodo').count() === 18, 'el árbol muestra los 18 nodos');
+  ok(await pg.locator('#arbol .nodo.bloqueado .cursos').count() === 0, 'nodos bloqueados no muestran cursos');
+  const xpArb = await pg.evaluate(() => st.xp); await pg.click('[data-nodo="py-base"]');
+  ok(await pg.evaluate((x) => st.xp === x + 60 && !!st.hechas['n:py-base'], xpArb), 'marcar un nodo guía suma 60 XP');
+  ok(await pg.locator('#arbol .nodo.hecho').count() >= 1 && await pg.locator('[data-nodo="api-base"]').count() === 1, 'al marcar py-base se abre api-base');
+  await pg.click('nav [data-v="logros"]'); ok(/Primera raíz/.test(await pg.textContent('#logros')), 'logro Primera raíz');
+  ok(/misiones/.test(await pg.textContent('#stats')) && !/5[1-9]\/50/.test(await pg.textContent('#stats')), 'el nodo no cuenta como misión');
+  await pg.click('#nav [data-v="arbol"]'); await pg.screenshot({ path: SHOTS + '/6-arbol.png', fullPage: true });
   errs.splice(0, errs.length, ...errs.filter((e) => !/ERR_FAILED|net::|Failed to load resource/.test(e)));
   ok(errs.length === 0, 'sin errores de JS ' + JSON.stringify(errs.filter(e=>!/ERR_FAILED|net::/.test(e))));
   await b.close(); srv.close();
