@@ -35,3 +35,8 @@ Una misión es un objeto en `src/misiones.js`:
 - Todas las tablas viven en la misma `data/botin.db` (Steam: juegos/generos/etiquetas; Cine: peliculas; Mundo: paises/historia). `tools/make_db_extra.py` agrega Cine y Mundo desde `data/fuentes/` (vega-datasets, BSD-3 / Gapminder).
 - Un tema nuevo = tabla nueva + niveles nuevos en `NIVELES` con `serie`, `dif` (escala de XP) y `tras` (niveles que tienen que tener al menos una misión hecha). Cada misión declara `tablas` para el panel lateral.
 - Los avisos de entre semana salen del Worker (`mensajeSemana`, banco `PREGUNTAS`): sumar preguntas nuevas cuando se suma un tema.
+
+## Olvidar y restaurar (v2.4.0)
+- `src/sync.js` (app) y `unir` en el Worker comparten la regla: lo olvidado deja una marca con hora (`borrados[clave]`) que mata lo hecho antes; lo hecho/restaurado después gana. XP = suma de lo hecho + 50 secreto + 5 por repaso + `xpBase`.
+- Antes de cada olvido se guarda un punto de restauración (últimos 8, viajan con la sincronización). Restaurar recupera lo que falta, sin tocar lo nuevo.
+- `tests/sync.test.js` compara app y Worker.

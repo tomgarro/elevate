@@ -215,6 +215,8 @@ td.nulo{color:var(--tx3);font-style:italic}
 .cursos{margin-top:10px;display:grid;gap:6px}.cursos a{display:block;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--tx);text-decoration:none;font-size:14px}.cursos a:hover{border-color:var(--w)}.cursos a small{display:block;color:var(--tx3);font-size:12px;margin-top:2px}
 .nodo .acc{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .logros{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.sel{width:100%;margin-top:4px;background:var(--s2);color:var(--tx);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:inherit}
+.punto{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--tx2)}.punto b{color:var(--tx);font-weight:500}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:14px;color:var(--tx2);cursor:pointer}.chk input{margin-top:3px;accent-color:#fff}
 .logro{display:flex;gap:14px;align-items:center;padding:16px}
 .logro .l-ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);flex:none;color:var(--tx)}
@@ -240,12 +242,12 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 </style>
 </head>
 <body>
-<div class="cargando" id="cargando"><div><div class="cofre"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM83.11 148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg></div><p class="muted" id="cargaTx">Abriendo…</p></div></div>
+<div class="cargando" id="cargando"><div><div class="cofre"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H150.35V148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56H92.65V170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM136.35 132.58V196.71Q131.47 198.61 124.8 198.61Q116.88 198.61 110.16 194.87Q108.31 193.85 106.65 192.52V134.81Q107.72 133.92 108.88 133.15Q114.72 129.29 122.6 129.29Q129.26 129.29 133.71 131.26Q135.11 131.88 136.35 132.58ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg></div><p class="muted" id="cargaTx">Abriendo…</p></div></div>
 
 <header>
   <div class="sab" id="sabado" hidden>Sábado: todas las misiones dan <b>XP doble</b>.</div>
   <div class="wrap top">
-    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM83.11 148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg><span>Elevate</span></div>
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H150.35V148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56H92.65V170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM136.35 132.58V196.71Q131.47 198.61 124.8 198.61Q116.88 198.61 110.16 194.87Q108.31 193.85 106.65 192.52V134.81Q107.72 133.92 108.88 133.15Q114.72 129.29 122.6 129.29Q129.26 129.29 133.71 131.26Q135.11 131.88 136.35 132.58ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg><span>Elevate</span></div>
     <nav id="nav">
       <button data-v="mapa" class="on">Misiones</button>
       <button data-v="arbol">Árbol</button>
@@ -355,6 +357,14 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
           <p id="syncEstado" style="margin:8px 0 0"></p>
         </div>
       </div>
+      <div class="card" id="cardOlvido">
+        <h3>Olvidar y restaurar</h3>
+        <p>Empezá de cero con un tema, un módulo, una rama o un nodo, en todos tus dispositivos. Antes de olvidar se guarda un <b>punto de restauración</b>: podés recuperar todo desde acá, de cualquier dispositivo.</p>
+        <select id="olvidoSel" class="sel"></select>
+        <div class="acciones"><button class="btn chico" id="btnOlvidar">Olvidar…</button><button class="btn chico" id="btnOlvidoNo" hidden>Cancelar</button><button class="btn chico" id="btnPunto">Guardar un punto ahora</button></div>
+        <p id="olvidoEstado" style="margin:8px 0 0"></p>
+        <div id="puntos"></div>
+      </div>
       <div class="card">
         <h3>Pasar el progreso a mano</h3>
         <p>Copiá este código y pegalo en Elevate de la compu o del celu (Ajustes → Pegar código).</p>
@@ -366,9 +376,9 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 2.3.0 · Tipografía Google Sans (OFL)</p>
-        <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
-        <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
+        <p>Versión 2.4.0 · Tipografía Google Sans (OFL)</p>
+        <button class="btn chico" id="btnBorrar">Borrar los datos de este dispositivo</button>
+        <span id="borrarConf" hidden> ¿Seguro? Si tenés la sincronización activa, vuelve a bajar todo desde la nube. Para empezar de cero de verdad usá «Olvidar y restaurar». <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
     </div>
   </section>
@@ -1335,14 +1345,58 @@ var Arbol = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = { RAMAS: RAMAS, Arbol: Arbol };
 </script>
+<script>/* Unión de progreso entre dispositivos (v2). Lógica pura: la misma está copiada en push-worker/elevate-push.mjs (unir) y un test las compara.
+   - Lo hecho se suma entre dispositivos, salvo lo «olvidado»: cada olvido deja una marca con su hora (borrados[clave]) y mata
+     las entradas hechas ANTES de esa hora; si lo volvés a hacer (o lo restaurás), la entrada nueva gana.
+   - XP = suma de lo hecho + 50 del secreto + 5 por repaso + xpBase (XP heredado de versiones viejas). Así olvidar resta XP de verdad.
+   - Puntos de restauración: copias de lo hecho antes de cada olvido (los últimos 8, de todos los dispositivos). */
+var Sync = (function () {
+  function max2(a, b) { return Math.max(a | 0, b | 0); }
+  function suma(h) { return Object.keys(h).reduce(function (t, k) { return t + ((h[k] && h[k].xp) | 0); }, 0); }
+  function unir(a, b) {
+    a = a || {}; b = b || {};
+    var hs = {}, bor = {}, lg = {}, i;
+    [b, a].forEach(function (x) {
+      Object.keys(x.hechas || {}).forEach(function (k) { var e = x.hechas[k]; if (!hs[k] || (e.fecha || 0) >= (hs[k].fecha || 0)) hs[k] = e; });
+      Object.keys(x.borrados || {}).forEach(function (k) { bor[k] = Math.max(bor[k] || 0, x.borrados[k] || 0); });
+      Object.keys(x.logros || {}).forEach(function (k) { if (!lg[k]) lg[k] = x.logros[k]; });
+    });
+    Object.keys(hs).forEach(function (k) { if (bor[k] && (hs[k].fecha || 0) <= bor[k]) delete hs[k]; });
+    var sem = (a.semanas || []).slice(); (b.semanas || []).forEach(function (s) { if (sem.indexOf(s) < 0) sem.push(s); }); sem.sort();
+    var pts = {}, pl = []; (a.puntos || []).concat(b.puntos || []).forEach(function (p) { if (p && p.ts && !pts[p.ts]) { pts[p.ts] = 1; pl.push(p); } });
+    pl.sort(function (x, y) { return y.ts - x.ts; });
+    var o = { v: 2, hechas: hs, borrados: bor, logros: lg, semanas: sem.slice(-520), puntos: pl.slice(0, 8), errores: max2(a.errores, b.errores), lab: max2(a.lab, b.lab), repasos: max2(a.repasos, b.repasos) };
+    var nuevo = (a.v >= 2) || (b.v >= 2), calc = suma(hs) + (lg.arqueo ? 50 : 0);
+    if (nuevo) { o.xpBase = Math.max(a.v >= 2 ? a.xpBase | 0 : 0, b.v >= 2 ? b.xpBase | 0 : 0); o.xp = calc + 5 * o.repasos + o.xpBase; }
+    else { o.xpBase = 0; o.xp = Math.max(calc, a.xp | 0, b.xp | 0); }
+    return o;
+  }
+  /** Estado para mandar/unir a partir del estado local `st`. */
+  function estado(st) {
+    return { v: 2, xp: st.xp, hechas: st.hechas, borrados: st.borrados || {}, logros: st.logros, semanas: st.semanas, puntos: st.puntos || [], errores: st.errores || 0, lab: st.lab || 0, repasos: st.repasos || 0, xpBase: st.xpBase | 0 };
+  }
+  /** Primera vez en v2: el XP de más que no sale de las misiones queda como base para no perderlo. */
+  function migrar(st) {
+    if (st.xpBase !== undefined) return;
+    var calc = suma(st.hechas) + (st.logros.arqueo ? 50 : 0) + 5 * (st.repasos | 0);
+    st.xpBase = Math.max(0, (st.xp | 0) - calc);
+  }
+  function aplicar(st, m) {
+    st.hechas = m.hechas; st.borrados = m.borrados; st.logros = m.logros; st.semanas = m.semanas; st.puntos = m.puntos;
+    st.errores = m.errores; st.lab = m.lab; st.repasos = m.repasos; st.xpBase = m.xpBase; st.xp = m.xp;
+  }
+  return { unir: unir, estado: estado, migrar: migrar, aplicar: aplicar, suma: suma };
+})();
+if (typeof module !== 'undefined') module.exports = Sync;
+</script>
 <script>
 'use strict';
-var VERSION = '2.3.0';
+var VERSION = '2.4.0';
 var PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var SQL, db, dbBytes;
-var LOGO_SMALL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM83.11 148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg>', LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM83.11 148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg>';
+var LOGO_SMALL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H150.35V148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56H92.65V170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM136.35 132.58V196.71Q131.47 198.61 124.8 198.61Q116.88 198.61 110.16 194.87Q108.31 193.85 106.65 192.52V134.81Q107.72 133.92 108.88 133.15Q114.72 129.29 122.6 129.29Q129.26 129.29 133.71 131.26Q135.11 131.88 136.35 132.58ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg>', LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-51.8 -5.1 346.6 346.6" fill="currentColor"><path d="M123.97 239Q103.36 239 87.14 229.38Q70.92 219.76 61.71 202.99Q52.5 186.22 52.5 164.77Q52.5 144.71 61.3 127.66Q70.09 110.62 85.9 100.31Q101.71 90 122.32 90Q144.04 90 159.3 99.35Q174.56 108.69 182.53 124.91Q190.5 141.13 190.5 161.48Q190.5 164.5 190.36 166.97Q190.23 169.45 189.95 170.82H150.35V148.56H161.09Q160.81 143.33 158.34 137.42Q155.86 131.51 151.19 126.56Q146.52 121.61 139.37 118.45Q132.22 115.29 122.6 115.29Q110.5 115.29 101.16 121.48Q91.81 127.66 86.59 138.66Q84.39 143.29 83.11 148.56H92.65V170.82H81.64Q82.66 182.47 87.41 190.89Q93.46 201.61 103.36 207.11Q113.25 212.61 124.8 212.61Q138.82 212.61 148.3 206.15Q157.79 199.69 163.29 190.07L187.75 201.89Q178.68 218.38 163.01 228.69Q147.34 239 123.97 239ZM123.97 253Q130.39 253 136.35 252.32V262.59C143.51 267.39 148.22 275.55 148.22 284.81C148.22 299.57 136.26 311.54 121.5 311.54C106.74 311.54 94.78 299.57 94.78 284.81C94.78 275.55 99.49 267.39 106.65 262.59V251.43Q114.98 253 123.97 253ZM136.35 132.58V196.71Q131.47 198.61 124.8 198.61Q116.88 198.61 110.16 194.87Q108.31 193.85 106.65 192.52V134.81Q107.72 133.92 108.88 133.15Q114.72 129.29 122.6 129.29Q129.26 129.29 133.71 131.26Q135.11 131.88 136.35 132.58ZM121.5 24.89 158.61 62H136.35V76.92Q129.62 76 122.32 76Q114.19 76 106.65 77.35V62H84.39Z"/></svg>';
 var IC = {
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', cand: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/>', jefe: '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5L12 16.2 7 19l1.1-5.5L4 9.7 9.6 9z"/>',
   key: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l3 3"/>', cup: '<path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h2a2 2 0 010 4h-2M8 3v3M12 3v3"/>',
@@ -1361,8 +1415,9 @@ function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'
 var CLAVE = 'elevate.sql.v1';   // un estado por rama del árbol
 var st = (function () { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
 ['hechas', 'logros', 'codigo', 'pistasVistas', 'libre', 'campos'].forEach(function (k) { st[k] = st[k] || {}; });
-st.semanas = st.semanas || []; st.xp = st.xp || 0;
+st.semanas = st.semanas || []; st.xp = st.xp || 0; st.borrados = st.borrados || {}; st.puntos = st.puntos || [];
 function guardar() { localStorage.setItem(CLAVE, JSON.stringify(st)); }
+Sync.migrar(st); guardar();
 
 /* ── Base de datos ── */
 async function bytesDe(id, gz) {
@@ -1818,24 +1873,68 @@ function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('
 var instalarEv = null;
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalarEv = e; $('#cardInstalar').hidden = false; });
 $('#btnInstalar').onclick = function () { if (instalarEv) { instalarEv.prompt(); instalarEv = null; $('#cardInstalar').hidden = true; } };
-function codigoProgreso() { return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, xp: st.xp, hechas: st.hechas, logros: st.logros, semanas: st.semanas, errores: st.errores || 0, lab: st.lab || 0 })))); }
-function pintarAjustes() { $('#codigoSalida').value = codigoProgreso(); syncPintar(); avisoPintar(); }
+function codigoProgreso() { return btoa(unescape(encodeURIComponent(JSON.stringify(Sync.estado(st))))); }
+function pintarAjustes() { $('#codigoSalida').value = codigoProgreso(); syncPintar(); avisoPintar(); olvidoPintar(); }
 $('#btnCopiar').onclick = function () { var t = $('#codigoSalida'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { toast('Código copiado'); }, function () { document.execCommand('copy'); toast('Código copiado'); }); };
-function unirProgreso(o) {
-  Object.keys(o.hechas || {}).forEach(function (k) { if (!st.hechas[k]) st.hechas[k] = o.hechas[k]; });
-  Object.keys(o.logros || {}).forEach(function (k) { if (!st.logros[k]) st.logros[k] = o.logros[k]; });
-  (o.semanas || []).forEach(function (s) { if (st.semanas.indexOf(s) < 0) st.semanas.push(s); });
-  st.xp = Math.max(st.xp, Object.keys(st.hechas).reduce(function (a, k) { return a + (st.hechas[k].xp || 0); }, 0) + (st.logros.arqueo ? 50 : 0), o.xp || 0);
-  st.errores = Math.max(st.errores || 0, o.errores || 0); st.lab = Math.max(st.lab || 0, o.lab || 0);
-  guardar();
-}
+function unirProgreso(o) { Sync.aplicar(st, Sync.unir(Sync.estado(st), o)); guardar(); }
 $('#btnPegar').onclick = function () {
   var o; try { o = JSON.parse(decodeURIComponent(escape(atob($('#codigoEntrada').value.trim())))); } catch (e) { toast('Ese código no se entiende. Copialo entero.'); return; }
   unirProgreso(o); pintarBarra(); pintarAjustes(); $('#codigoEntrada').value = ''; toast('Progreso unido');
 };
 
+/* ── Olvidar y restaurar ── */
+function alcances() {
+  var out = [], ms = MISIONES;
+  function grupo(g, id, label, claves) { var n = claves.filter(function (k) { return st.hechas[k]; }).length; if (n) out.push({ g: g, id: id, label: label + ' · ' + n + (n === 1 ? ' cosa hecha' : ' cosas hechas'), claves: claves }); }
+  function ids(f) { return ms.filter(f).map(function (m) { return m.id; }); }
+  grupo('Temas de SQL', 'serie:steam', 'Steam (niveles 1 a 12)', ids(function (m) { return m.nivel <= 12; }));
+  grupo('Temas de SQL', 'serie:Cine', 'Cine', ids(function (m) { return NIVELES[m.nivel - 1].serie === 'Cine'; }));
+  grupo('Temas de SQL', 'serie:Mundo', 'Mundo', ids(function (m) { return NIVELES[m.nivel - 1].serie === 'Mundo'; }));
+  NIVELES.forEach(function (nv) { grupo('Módulos (niveles)', 'nivel:' + nv.n, 'Nivel ' + nv.n + ' · ' + nv.nombre, ids(function (m) { return m.nivel === nv.n; })); });
+  RAMAS.forEach(function (r) { if (r.modo === 'guia') grupo('Ramas del árbol', 'rama:' + r.id, r.nombre, r.nodos.map(function (n) { return 'n:' + n.id; })); });
+  RAMAS.forEach(function (r) { if (r.modo === 'guia') r.nodos.forEach(function (n) { grupo('Nodos del árbol', 'nodo:' + n.id, r.nombre + ' · ' + n.titulo, ['n:' + n.id]); }); });
+  return out;
+}
+var olvidoPend = null;
+function olvidoPintar() {
+  var al = alcances(), sel = $('#olvidoSel'), v = sel.value, h = '', g = '';
+  if (!al.length) h = '<option value="">No hay nada hecho para olvidar</option>';
+  al.forEach(function (a) { if (a.g !== g) { if (g) h += '</optgroup>'; h += '<optgroup label="' + a.g + '">'; g = a.g; } h += '<option value="' + a.id + '">' + esc(a.label) + '</option>'; });
+  if (g) h += '</optgroup>';
+  sel.innerHTML = h; if (v) sel.value = v; sel.disabled = !!olvidoPend;
+  $('#btnOlvidar').disabled = !al.length; $('#btnOlvidoNo').hidden = !olvidoPend;
+  $('#btnOlvidar').textContent = olvidoPend ? 'Sí, olvidar «' + olvidoPend.nombre + '»' : 'Olvidar…';
+  $('#olvidoEstado').textContent = olvidoPend ? 'Se guarda un punto de restauración y se pierden ' + olvidoPend.n + ' cosas hechas (y su XP) en todos tus dispositivos. ¿Seguro?' : '';
+  var ps = st.puntos || [];
+  $('#puntos').innerHTML = ps.length ? '<h4 class="lab" style="margin:16px 0 0">Puntos de restauración</h4>' + ps.map(function (p) {
+    var n = Object.keys(p.hechas || {}).length, falta = Object.keys(p.hechas || {}).filter(function (k) { return !st.hechas[k]; }).length;
+    return '<div class="punto"><span><b>' + new Date(p.ts).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + '</b> · ' + esc(p.motivo) + '<br>' + n + ' hechas · ' + (falta ? falta + ' para recuperar' : 'nada para recuperar') + '</span><button class="btn chico" data-punto="' + p.ts + '"' + (falta ? '' : ' disabled') + '>Recuperar</button></div>';
+  }).join('') : '';
+}
+function puntoNuevo(motivo) {
+  var c = {}; Object.keys(st.hechas).forEach(function (k) { c[k] = st.hechas[k]; });
+  st.puntos = [{ ts: Date.now(), motivo: motivo, hechas: c }].concat(st.puntos || []).slice(0, 8);
+}
+function tras() { guardar(); pintarBarra(); pintarMapa(); pintarArbol(); olvidoPintar(); sincronizar(); }
+$('#btnOlvidar').onclick = function () {
+  var a = alcances().filter(function (x) { return x.id === $('#olvidoSel').value; })[0]; if (!a) return;
+  if (!olvidoPend) { olvidoPend = { id: a.id, nombre: a.label.replace(/ · \d+ cosas? hechas?$/, ''), n: a.claves.filter(function (k) { return st.hechas[k]; }).length, claves: a.claves }; olvidoPintar(); return; }
+  var ahora = Date.now(); puntoNuevo('Antes de olvidar «' + olvidoPend.nombre + '»');
+  olvidoPend.claves.forEach(function (k) { if (st.hechas[k]) { delete st.hechas[k]; st.borrados[k] = ahora; delete st.campos[k]; delete st.libre[k]; } });
+  Sync.aplicar(st, Sync.unir(Sync.estado(st), {})); toast('Olvidado: «' + olvidoPend.nombre + '». Tenés el punto de restauración abajo.'); olvidoPend = null; tras();
+};
+$('#btnOlvidoNo').onclick = function () { olvidoPend = null; olvidoPintar(); };
+$('#btnPunto').onclick = function () { puntoNuevo('Guardado a mano'); toast('Punto de restauración guardado'); tras(); };
+$('#puntos').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-punto]'); if (!b) return;
+  var p = (st.puntos || []).filter(function (x) { return String(x.ts) === b.dataset.punto; })[0]; if (!p) return;
+  var ahora = Date.now(), n = 0;
+  Object.keys(p.hechas).forEach(function (k) { if (!st.hechas[k]) { var e2 = {}; Object.keys(p.hechas[k]).forEach(function (q) { e2[q] = p.hechas[k][q]; }); e2.fecha = ahora; st.hechas[k] = e2; n++; } });
+  Sync.aplicar(st, Sync.unir(Sync.estado(st), {})); toast('Recuperé ' + n + ' cosas'); tras();
+});
+
 /* ── Sincronización entre dispositivos (Worker /progreso, clave personal) ── */
-function estadoSync() { return { v: 1, xp: st.xp, hechas: st.hechas, logros: st.logros, semanas: st.semanas, errores: st.errores || 0, lab: st.lab || 0 }; }
+function estadoSync() { return Sync.estado(st); }
 var syncBusy = false;
 async function sincronizar(manual) {
   if (!PUSH_URL || !st.syncKey || syncBusy || !navigator.onLine) return;

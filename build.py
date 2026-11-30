@@ -3,7 +3,7 @@ Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprim
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '2.3.0'
+VERSION = '2.4.0'
 PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev'   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):
@@ -31,6 +31,7 @@ def main():
         '/*__MISIONES__*/': leer('src', 'misiones.js'),
         '/*__MOTOR__*/': leer('src', 'motor.js'),
         '/*__ARBOL__*/': leer('src', 'arbol.js'),
+        '/*__SYNC__*/': leer('src', 'sync.js'),
         '/*__FUENTES__*/': faces,
         '__LOGO_SMALL_JS__': logo_ch,
         '__LOGO_JS__': logo,

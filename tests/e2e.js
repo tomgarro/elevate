@@ -125,6 +125,24 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pgS.evaluate((q) => { edM.usar('libre'); edM.libre.set(q); edM.libre.foco(); }, await pgS.evaluate(() => actual.sol)); await pgS.click('#btnRun'); await pgS.waitForSelector('#ganaste .premio'); await pgS.waitForTimeout(400);
   await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
   ok(await pg.evaluate((i) => !!st.hechas[i], idm), 'lo que hace el celu aparece en la PC: ' + idm);
+  // olvidar un módulo en la PC, que se refleje en el celu, y restaurar desde el punto
+  await pg.click('#btnAjustes'); await pg.waitForSelector('#olvidoSel');
+  const xpAntes = await pg.evaluate(() => st.xp), hechasN1 = await pg.evaluate(() => MISIONES.filter((m) => m.nivel === 1 && st.hechas[m.id]).length);
+  ok(hechasN1 >= 2, 'hay cosas hechas en el nivel 1 (' + hechasN1 + ')');
+  await pg.selectOption('#olvidoSel', 'nivel:1'); await pg.click('#btnOlvidar');
+  ok(/Seguro/.test(await pg.textContent('#olvidoEstado')) && await pg.evaluate(() => MISIONES.filter((m) => m.nivel === 1).every((m) => st.hechas[m.id] || true)), 'pide confirmar antes de olvidar');
+  ok(await pg.evaluate(() => (st.puntos || []).length === 0), 'todavía no olvidó ni guardó nada');
+  await pg.click('#btnOlvidar'); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => MISIONES.filter((m) => m.nivel === 1).every((m) => !st.hechas[m.id]) && st.puntos.length === 1), 'olvidó el nivel 1 y guardó un punto de restauración');
+  const xpDespues = await pg.evaluate(() => st.xp); ok(xpDespues < xpAntes, 'olvidar resta XP (' + xpAntes + ' → ' + xpDespues + ')');
+  await pg.evaluate(() => sincronizar(true)); await pgS.evaluate(() => sincronizar(true)); await pgS.waitForTimeout(400);
+  ok(await pgS.evaluate(() => MISIONES.filter((m) => m.nivel === 1).every((m) => !st.hechas[m.id])), 'el celu también lo olvidó (no resucita)');
+  ok(await pgS.evaluate((x) => st.xp === x, xpDespues), 'el celu queda con el mismo XP');
+  ok(await pgS.evaluate(() => (st.puntos || []).length === 1), 'el punto de restauración llegó al celu');
+  await pgS.click('#btnAjustes'); await pgS.waitForSelector('[data-punto]'); await pgS.click('[data-punto]'); await pgS.waitForTimeout(300);
+  ok(await pgS.evaluate((n) => MISIONES.filter((m) => m.nivel === 1 && st.hechas[m.id]).length === n, hechasN1), 'restaurar desde el celu recupera lo olvidado');
+  await pgS.evaluate(() => sincronizar(true)); await pg.evaluate(() => sincronizar(true)); await pg.waitForTimeout(400);
+  ok(await pg.evaluate((x) => st.xp === x, xpAntes), 'la PC recupera el XP de antes (' + xpAntes + ')');
   await pg.click('#nav [data-v="mapa"]');
   ok(await pg.locator('.serie').count() === 3, 'el mapa separa Steam, Cine y Mundo');
   ok(await pg.locator('[data-m="m51"]').isEnabled() && await pg.locator('[data-m="m56"]').isDisabled() && await pg.locator('[data-m="m67"]').isDisabled(), 'Cine abre tras el nivel 3; Taquilla y Mundo siguen cerrados');
