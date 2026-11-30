@@ -1,6 +1,6 @@
 # Marca de Elevate: cómo cambiar el logo y la tipografía
 
-El logo actual es la «e» de Google Sans (peso 500) con la flecha tejida y el punto (variante 6).
+El logo actual es la «e» de Google Sans (peso 500) lisa, con la flecha arriba y el punto abajo (variante 6 sin tejido, hueco 14). La versión tejida anterior sigue guardada en /mnt/project-files/elevate-diseno/logo/ (elevate-tejidacurva-6-*.svg).
 
 ## Cambiar el logo
 1. **A mano:** reemplazá `brand/logo.svg` (grande, usa `fill="currentColor"`) y `brand/logo-small.svg` (versión simplificada para 16–36 px).

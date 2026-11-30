@@ -19,7 +19,7 @@ FUENTE = os.path.join(RAIZ, 'fonts', 'google-sans-500.woff2')
 H_E = 149.0; TOPE_E = 90.0; CX = 121.5          # alto de la «e» y su posición en el lienzo de trabajo
 
 # Parámetros de las dos versiones. G = hueco entre la línea y la «e»; head_k/dot_k = tamaño de flecha y punto en múltiplos del trazo.
-PRINCIPAL = dict(modo='tejida', G=14.0, head_k=2.5, dot_k=1.8, tail=28.0)     # la línea pasa por detrás de los arcos y por delante del travesaño
+PRINCIPAL = dict(modo='afuera', G=14.0, head_k=2.5, dot_k=1.8, tail=28.0)     # «e» lisa con flecha y punto (sin cruces); es el logo vigente desde v2.3.0
 CHICO = dict(modo='afuera', G=9.0, head_k=2.6, dot_k=1.9, tail=22.0)          # sin cruces: para favicon, notificación y tamaños de 40 px o menos
 
 _f = TTFont(FUENTE); _gs = _f.getGlyphSet(); _cm = _f.getBestCmap()
