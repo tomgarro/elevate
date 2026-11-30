@@ -50,7 +50,7 @@ var Motor = (function () {
   function xpParaNivel(nv) { return 25 * (nv - 1) * (nv - 1); }
   var TITULOS = ['Novato del cofre', 'Buscador', 'Cazador de ofertas', 'Curador', 'Analista', 'Arquitecto de consultas', 'Oráculo del cofre', 'Leyenda'];
   function titulo(nv) { return TITULOS[Math.min(nv, TITULOS.length) - 1]; }
-  function xpMision(m) { return (10 + 5 * (m.nivel - 1)) * (m.jefe ? 2 : 1); }
+  function xpMision(m) { return (10 + 5 * ((m.dif || m.nivel) - 1)) * (m.jefe ? 2 : 1); }
 
   /** Semana ISO como «2026-W48». */
   function semana(d) {

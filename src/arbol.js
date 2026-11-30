@@ -13,7 +13,9 @@ var RAMAS = [
     { id: 'sql-pro', titulo: 'Consultas de analista', desc: 'CASE, subconsultas, WITH, texto y fechas.', niveles: [7, 8, 9, 11], req: ['sql-unir'],
       cursos: [CURSO('Data Cleaning', 'Kaggle Learn', 'https://www.kaggle.com/learn/data-cleaning', 'Limpiar datos sucios, el trabajo real')] },
     { id: 'sql-ventanas', titulo: 'Funciones ventana', desc: 'OVER, ROW_NUMBER, LAG.', niveles: [12], req: ['sql-pro'],
-      cursos: [CURSO('Window functions', 'Documentación de SQLite', 'https://www.sqlite.org/windowfunctions.html', 'La referencia oficial, con ejemplos')] }
+      cursos: [CURSO('Window functions', 'Documentación de SQLite', 'https://www.sqlite.org/windowfunctions.html', 'La referencia oficial, con ejemplos')] },
+    { id: 'sql-otros', titulo: 'Otros datos: Cine y Mundo', desc: 'Lo mismo, pero con datos que no conocés: lo que se te queda es el oficio, no la tabla.', niveles: [13, 14, 15, 16, 17], req: ['sql-pro'],
+      cursos: [CURSO('SQL Zoo', 'SQLZoo', 'https://sqlzoo.net/', 'Muchos ejercicios sobre datos del mundo'), CURSO('Select Star SQL', 'Zi Chong Kao', 'https://selectstarsql.com/', 'Libro interactivo sobre datos reales')] }
   ] },
   { id: 'py', nombre: 'Python', modo: 'guia', tema: 'Automatizar y analizar', nodos: [
     { id: 'py-base', titulo: 'Python desde cero', desc: 'Variables, listas, funciones. Lo que olvidaste del curso de 2025.', req: [], xp: 60,

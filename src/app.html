@@ -68,6 +68,7 @@ main.wrap{padding-top:36px;padding-bottom:56px}
 .hero p{margin:0;max-width:520px}
 @media (max-width:600px){.hero{padding:24px}.hero h1{font-size:27px}.hero .btn{width:100%}}
 .niveles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.serie{grid-column:1/-1;margin:22px 0 0;padding-left:2px}.serie:first-child{margin-top:4px}
 .nivel{padding:20px 20px 12px}
 .nivel .cab{display:flex;align-items:baseline;gap:12px}
 .nivel .num{font:400 12px var(--mono);color:var(--tx3)}
@@ -209,6 +210,7 @@ td.nulo{color:var(--tx3);font-style:italic}
 .cursos{margin-top:10px;display:grid;gap:6px}.cursos a{display:block;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--tx);text-decoration:none;font-size:14px}.cursos a:hover{border-color:var(--w)}.cursos a small{display:block;color:var(--tx3);font-size:12px;margin-top:2px}
 .nodo .acc{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .logros{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;font-size:14px;color:var(--tx2);cursor:pointer}.chk input{margin-top:3px;accent-color:#fff}
 .logro{display:flex;gap:14px;align-items:center;padding:16px}
 .logro .l-ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);flex:none;color:var(--tx)}
 .logro .l-ico svg{width:22px;height:22px}
@@ -257,7 +259,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 <main class="wrap">
   <section class="vista on" id="v-mapa">
     <div class="card hero">
-      <div><div class="rama lab">Rama 01 · SQL · Botín de Steam</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
+      <div><div class="rama lab">Rama 01 · SQL · Steam, Cine y Mundo</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
       <button class="btn oro" id="btnSeguir">Seguir</button>
     </div>
     <div id="repaso"></div>
@@ -325,8 +327,9 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
         <button class="btn oro" id="btnInstalar">Instalar</button>
       </div>
       <div class="card">
-        <h3>Recordatorio de los sábados</h3>
+        <h3>Recordatorios</h3>
         <p>Un aviso los sábados a las 10:00 con tu próxima misión. Nada más, nunca te reta.</p>
+        <label class="chk"><input type="checkbox" id="avisoSem"> También de lunes a viernes a las 15:00: una pregunta del día para tu pausa de pucho</label>
         <div class="acciones" style="margin-top:0">
           <button class="btn oro" id="btnAviso">Activar</button>
           <button class="btn chico" id="btnProbar" hidden>Mandarme uno de prueba</button>
@@ -541,11 +544,15 @@ var edM = { modo: 'plantilla', pl: null, libre: null,
 var COLS = {
   juegos: [['appid', 'id del juego en Steam'], ['nombre', 'texto'], ['lanzamiento', 'fecha AAAA-MM-DD'], ['anio', 'año de lanzamiento'], ['desarrollador', 'quién lo hizo'], ['editor', 'quién lo publicó'], ['edad_minima', 'edad mínima'], ['precio', 'en libras (£)'], ['positivas', 'reseñas positivas'], ['negativas', 'reseñas negativas'], ['horas_promedio', 'horas jugadas en promedio (vacío = sin dato)'], ['duenos_min', 'dueños (mínimo estimado)'], ['duenos_max', 'dueños (máximo estimado)'], ['logros', 'cantidad de logros'], ['windows', '1 = sí, 0 = no'], ['mac', '1 = sí, 0 = no'], ['linux', '1 = sí, 0 = no']],
   generos: [['appid', 'une con juegos'], ['genero', 'Action, RPG, Indie…']],
-  etiquetas: [['appid', 'une con juegos'], ['etiqueta', 'etiquetas de la comunidad']]
+  etiquetas: [['appid', 'une con juegos'], ['etiqueta', 'etiquetas de la comunidad']],
+  peliculas: [['id', 'número de película'], ['titulo', 'texto, en inglés'], ['estreno', 'fecha AAAA-MM-DD'], ['anio', 'año de estreno'], ['genero', 'Drama, Comedy… (a veces vacío)'], ['origen', 'de dónde sale la historia'], ['tipo', 'tipo de historia'], ['clasificacion', 'R, PG-13, PG…'], ['duracion_min', 'minutos'], ['distribuidora', 'quién la distribuyó'], ['director', 'texto (a veces vacío)'], ['presupuesto', 'en dólares'], ['recaudacion_eeuu', 'dólares'], ['recaudacion_mundial', 'dólares'], ['tomatometro', 'Rotten Tomatoes, 0 a 100'], ['imdb', 'nota de 0 a 10'], ['votos_imdb', 'cantidad de votos']],
+  paises: [['pais', 'nombre, en inglés'], ['region', 'europe_central_asia, america…'], ['ingreso', 'por persona, en dólares'], ['esperanza_vida', 'años'], ['poblacion', 'habitantes']],
+  historia: [['pais', 'une con paises'], ['anio', '1955, 1960… 2005'], ['poblacion', 'habitantes'], ['esperanza_vida', 'años'], ['fertilidad', 'hijos por mujer']]
 };
 function pintarEsquema(id, ed, abiertas) {
   var h = '<h4>Tablas · tocá para insertar</h4>';
   Object.keys(COLS).forEach(function (t) {
+    if (abiertas.exclusive && abiertas.indexOf(t) < 0) return;
     h += '<details class="tb"' + (abiertas.indexOf(t) >= 0 ? ' open' : '') + '><summary>' + t + '</summary>';
     h += '<ul>' + COLS[t].map(function (c) { return '<li data-c="' + c[0] + '"><b>' + c[0] + '</b><span>' + c[1] + '</span></li>'; }).join('') + '</ul></details>';
   });
@@ -567,8 +574,11 @@ function pintarTabla(destId, out, extra) {
 function fb(id, cls, html) { var el = document.getElementById(id); el.className = 'feedback ' + (cls ? 'on ' + cls : ''); el.innerHTML = html || ''; }
 
 /* ── Progreso visible ── */
-function siguiente() { for (var i = 0; i < MISIONES.length; i++) if (!st.hechas[MISIONES[i].id]) return MISIONES[i]; return null; }
-function nivelDesbloqueado(n) { return n === 1 || MISIONES.filter(function (m) { return m.nivel === n - 1; }).some(function (m) { return st.hechas[m.id]; }); }
+function siguiente() { for (var i = 0; i < MISIONES.length; i++) if (!st.hechas[MISIONES[i].id] && nivelDesbloqueado(MISIONES[i].nivel)) return MISIONES[i]; return null; }
+function nivelDesbloqueado(n) {
+  var nv = NIVELES[n - 1], req = nv.tras || (n === 1 ? [] : [n - 1]);
+  return req.every(function (k) { return MISIONES.some(function (m) { return m.nivel === k && st.hechas[m.id]; }); });
+}
 function esSabado() { return new Date().getDay() === 6; }
 function pintarBarra() {
   var nv = Motor.nivelDe(st.xp), a = Motor.xpParaNivel(nv), b = Motor.xpParaNivel(nv + 1);
@@ -588,6 +598,7 @@ function pintarMapa() {
   var h = '';
   NIVELES.forEach(function (nv) {
     var ms = MISIONES.filter(function (m) { return m.nivel === nv.n; }), hechas = ms.filter(function (m) { return st.hechas[m.id]; }).length, ok = nivelDesbloqueado(nv.n);
+    if (nv.n === 1 || nv.serie !== (NIVELES[nv.n - 2] || {}).serie) h += '<div class="serie lab">' + (nv.serie === 'Cine' ? 'Cine · 3.201 películas' : nv.serie === 'Mundo' ? 'Mundo · 187 países y 50 años de historia' : 'Botín de Steam · 11.353 juegos') + '</div>';
     h += '<div class="card nivel' + (ok ? '' : ' bloq') + '"><div class="cab"><span class="num">' + (nv.n < 10 ? '0' : '') + nv.n + '</span><h3>' + nv.nombre + '</h3><span class="cnt">' + hechas + '/' + ms.length + '</span></div><div class="tema">' + nv.tema + '</div><div class="mis">';
     ms.forEach(function (m) {
       var hc = st.hechas[m.id];
@@ -665,7 +676,8 @@ function abrirMision(id, repaso) {
   else if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
   $('#pistas').innerHTML = ''; if (!repaso) fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
-  pintarEsquema('esquema', edM, m.nivel >= 10 ? ['juegos', 'generos', 'etiquetas'] : m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']);
+  var tb = m.tablas ? m.tablas.slice() : m.nivel >= 10 ? ['juegos', 'generos', 'etiquetas'] : m.nivel >= 6 ? ['juegos', 'generos'] : ['juegos']; if (m.tablas) tb.exclusive = true;
+  pintarEsquema('esquema', edM, tb);
   ir('mision'); window.scrollTo(0, 0);
 }
 function ejecutarMision() {
@@ -752,6 +764,7 @@ function chequearLogros(silencioso) {
 function huevo(sql, out) {
   /* 🥚 v1.6 */ if (/\bAS\s+pilas?\b/i.test(sql) && !st.vPila) { st.vPila = 1; guardar(); toast('«pila» como nombre de columna. Eso es entender GROUP BY.'); }
   /* 🥚 v1.3 */ if (out.r && out.r.values.length === 1 && out.r.values[0].length === 1 && out.r.values[0][0] === 42 && !st.v42) { st.v42 = 1; guardar(); toast('42. La respuesta a todo… menos a esta misión.'); }
+  /* 🥚 v2.2 */ if (/'Argentina'/.test(sql) && out.r && /esperanza_vida/.test(sql) && !st.vArg) { st.vArg = 1; guardar(); toast('Argentina: de 64,5 a 75,3 años de vida entre 1955 y 2005. Más de 10 años ganados.'); }
   if (/sqlite_(master|schema)/i.test(sql)) st.vioMaster = 1;
   if (/cofre_secreto/i.test(sql) && st.vioMaster && !st.logros.arqueo && out.r) {
     st.logros.arqueo = Date.now(); st.xp += 50; guardar(); pintarBarra();
@@ -903,7 +916,7 @@ async function avisoPintar() {
   if (!PUSH_URL) { b.disabled = true; est.textContent = 'Todavía falta conectar el servicio de avisos (Cloudflare).'; return; }
   if (!pushSoportado()) { b.disabled = true; est.textContent = 'Este navegador no permite avisos. En iPhone: agregá Elevate a la pantalla de inicio y abrilo desde ahí.'; return; }
   b.disabled = false; b.textContent = s ? 'Desactivar' : 'Activar'; $('#btnProbar').hidden = !s;
-  est.textContent = s ? 'Activado en este dispositivo. Sábados 10:00.' : Notification.permission === 'denied' ? 'Los avisos están bloqueados para Elevate en este navegador: habilitalos desde el candado de la barra de direcciones.' : '';
+  $('#avisoSem').checked = !!st.avisoSem; est.textContent = s ? 'Activado en este dispositivo. ' + (st.avisoSem ? 'Sábados 10:00 y de lunes a viernes 15:00.' : 'Sábados 10:00.') : Notification.permission === 'denied' ? 'Los avisos están bloqueados para Elevate en este navegador: habilitalos desde el candado de la barra de direcciones.' : '';
 }
 $('#btnAviso').onclick = async function () {
   var b = this; b.disabled = true;
@@ -915,7 +928,7 @@ $('#btnAviso').onclick = async function () {
       var pub = (await (await fetch(PUSH_URL + '/publica')).json()).publica;
       var reg = await navigator.serviceWorker.ready;
       s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(pub) });
-      await avisoActualizar(s); toast('Listo: te aviso los sábados a las 10');
+      await avisoActualizar(s); toast('Listo: te aviso ' + (st.avisoSem ? 'a diario' : 'los sábados a las 10'));
     }
   } catch (e) { toast(e.message || 'No se pudo activar'); }
   avisoPintar();
@@ -925,12 +938,13 @@ $('#btnProbar').onclick = async function () {
   var r = await fetch(PUSH_URL + '/prueba', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint }) }).then(function (x) { return x.json(); }).catch(function () { return {}; });
   toast(r.ok ? 'Enviado: debería llegar en unos segundos' : (r.error === 'espera' ? 'Esperá un minuto entre pruebas' : 'No se pudo mandar'));
 };
+$('#avisoSem').onchange = async function () { st.avisoSem = this.checked; guardar(); if (await miSub()) { await avisoActualizar(); toast(st.avisoSem ? 'Listo: también de lunes a viernes, 15:00' : 'Solo los sábados'); } avisoPintar(); };
 /** Le cuenta al Worker cuál es tu próxima misión, para que el aviso del sábado la nombre. */
 async function avisoActualizar(sub) {
   if (!PUSH_URL) return;
   var s = sub || await miSub(); if (!s) return;
   var sig = siguiente();
-  return fetch(PUSH_URL + '/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: s.toJSON(), proxima: sig ? sig.titulo : '', hechas: Object.keys(st.hechas).length }) }).catch(function () {});
+  return fetch(PUSH_URL + '/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: s.toJSON(), proxima: sig ? sig.titulo : '', dias: st.avisoSem ? 'sem' : 'sab', hechas: Object.keys(st.hechas).length }) }).catch(function () {});
 }
 
 /* ── Arranque ── */
@@ -945,7 +959,7 @@ async function avisoActualizar(sub) {
   edM.pl = Plantilla($('#plant'), ejecutarMision, function (vals) { if (actual) { st.campos[actual.id] = vals; clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); } });
   ed2 = Editor('ed2', 'chips2', ejecutarLab);
   ed2.set(st.codigoLab || "-- Probá lo que quieras. Ejemplo:\nSELECT nombre, precio, positivas\nFROM juegos\nWHERE nombre LIKE '%portal%'\nORDER BY positivas DESC");
-  pintarEsquema('esquema2', ed2, ['juegos', 'generos', 'etiquetas']);
+  pintarEsquema('esquema2', ed2, ['juegos']);
   pintarBarra(); pintarMapa();
   $('#cargando').remove();
   sincronizar();

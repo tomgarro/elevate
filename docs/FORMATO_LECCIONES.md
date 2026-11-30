@@ -30,3 +30,8 @@ Una misión es un objeto en `src/misiones.js`:
 - `RAMAS` → nodos con `req` (requisitos, pueden cruzar ramas). Rama `jugable`: nodo = niveles de misiones (`niveles`), cursos gratis como premio al completarlo. Rama `guia`: sin práctica propia; el nodo muestra el curso y se marca a mano (`xp`), se guarda como `st.hechas['n:<id>']` (así sincroniza sin tocar el Worker).
 - Para una rama jugable nueva: crear su motor/misiones, y pasar su rama a `modo: 'jugable'`.
 - Los links son páginas raíz de cada curso; revisarlos de vez en cuando.
+
+## Temas de datos nuevos (v2.2.0)
+- Todas las tablas viven en la misma `data/botin.db` (Steam: juegos/generos/etiquetas; Cine: peliculas; Mundo: paises/historia). `tools/make_db_extra.py` agrega Cine y Mundo desde `data/fuentes/` (vega-datasets, BSD-3 / Gapminder).
+- Un tema nuevo = tabla nueva + niveles nuevos en `NIVELES` con `serie`, `dif` (escala de XP) y `tras` (niveles que tienen que tener al menos una misión hecha). Cada misión declara `tablas` para el panel lateral.
+- Los avisos de entre semana salen del Worker (`mensajeSemana`, banco `PREGUNTAS`): sumar preguntas nuevas cuando se suma un tema.

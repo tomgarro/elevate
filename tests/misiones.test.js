@@ -48,7 +48,34 @@ const ALUMNO = {
   m47: 'SELECT anio, nombre, positivas FROM (SELECT anio, nombre, positivas, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY positivas DESC) AS rn FROM juegos WHERE anio BETWEEN 2014 AND 2018) WHERE rn = 1 ORDER BY anio',
   m48: 'SELECT anio, COUNT(*) AS n, SUM(COUNT(*)) OVER (ORDER BY anio ROWS UNBOUNDED PRECEDING) AS acum FROM juegos WHERE anio >= 2015 GROUP BY anio ORDER BY anio',
   m49: 'SELECT anio, COUNT(*) AS n, COUNT(*) - LAG(COUNT(*), 1) OVER (ORDER BY anio) AS dif FROM juegos WHERE anio BETWEEN 2012 AND 2018 GROUP BY anio ORDER BY anio',
-  m50: 'SELECT anio, nombre, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY positivas DESC) AS puesto FROM juegos LIMIT 20'
+  m50: 'SELECT anio, nombre, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY positivas DESC) AS puesto FROM juegos LIMIT 20',
+  m51: 'SELECT * FROM peliculas LIMIT 10',
+  m52: "SELECT titulo, anio FROM peliculas WHERE genero = 'Horror' AND anio < 1990",
+  m53: 'SELECT titulo, imdb FROM peliculas WHERE votos_imdb > 99999 ORDER BY imdb DESC LIMIT 3',
+  m54: 'SELECT titulo, duracion_min FROM peliculas WHERE duracion_min >= 181 ORDER BY duracion_min DESC',
+  m55: "SELECT titulo, anio FROM peliculas WHERE titulo LIKE 'star wars%'",
+  m56: 'SELECT genero, COUNT(*) FROM peliculas WHERE genero IS NOT NULL GROUP BY genero ORDER BY COUNT(*) DESC LIMIT 5',
+  m57: 'SELECT titulo, recaudacion_mundial - presupuesto AS g FROM peliculas ORDER BY g DESC LIMIT 10',
+  m58: 'SELECT genero, ROUND(AVG(imdb), 2) FROM peliculas WHERE genero IS NOT NULL GROUP BY genero HAVING COUNT(*) > 99 ORDER BY 2 DESC',
+  m59: 'SELECT distribuidora, SUM(recaudacion_mundial) AS t FROM peliculas WHERE distribuidora IS NOT NULL GROUP BY distribuidora ORDER BY t DESC LIMIT 5',
+  m60: "SELECT CASE WHEN imdb >= 8 THEN 'joya' WHEN imdb >= 6.5 THEN 'buena' ELSE 'floja' END AS c, COUNT(*) AS n FROM peliculas WHERE imdb IS NOT NULL GROUP BY c ORDER BY c",
+  m61: 'SELECT director, ROUND(AVG(imdb), 2) AS n FROM peliculas WHERE director IS NOT NULL GROUP BY director HAVING COUNT(*) >= 5 ORDER BY n DESC LIMIT 5',
+  m62: 'SELECT COUNT(*) - COUNT(duracion_min) FROM peliculas',
+  m63: 'SELECT SUBSTR(estreno, 6, 2) AS m, COUNT(*) AS n FROM peliculas GROUP BY m ORDER BY m',
+  m64: 'SELECT (anio / 10) * 10 AS d, COUNT(*) AS n FROM peliculas WHERE anio <= 2019 GROUP BY d ORDER BY d',
+  m65: 'SELECT anio, titulo, imdb FROM (SELECT anio, titulo, imdb, ROW_NUMBER() OVER (PARTITION BY anio ORDER BY imdb DESC, votos_imdb DESC) AS r FROM peliculas WHERE anio BETWEEN 2005 AND 2009 AND imdb IS NOT NULL) WHERE r = 1 ORDER BY anio',
+  m66: 'SELECT titulo, imdb FROM peliculas WHERE director = \'Christopher Nolan\'',
+  m67: 'SELECT * FROM paises LIMIT 10',
+  m68: 'SELECT pais, ingreso FROM paises ORDER BY ingreso DESC LIMIT 5',
+  m69: "SELECT anio, poblacion, esperanza_vida FROM historia WHERE pais = 'Argentina' ORDER BY anio ASC",
+  m70: 'SELECT region, COUNT(*) FROM paises GROUP BY region ORDER BY COUNT(*) DESC',
+  m71: 'SELECT region, ROUND(AVG(esperanza_vida), 1) AS v FROM paises GROUP BY region ORDER BY v DESC',
+  m72: 'SELECT pais, poblacion FROM paises WHERE poblacion >= 100000001 ORDER BY poblacion DESC',
+  m73: "SELECT historia.pais FROM historia JOIN paises ON historia.pais = paises.pais WHERE anio = 1955 AND region = 'south_asia'",
+  m74: 'SELECT a.pais, ROUND(b.esperanza_vida - a.esperanza_vida, 1) AS g FROM historia a JOIN historia b ON b.pais = a.pais WHERE a.anio = 1955 AND b.anio = 2005 ORDER BY g DESC LIMIT 5',
+  m75: "SELECT p.pais FROM paises p LEFT JOIN historia h ON p.pais = h.pais WHERE p.region = 'america' AND h.anio IS NULL",
+  m76: 'SELECT pais, region, ingreso FROM (SELECT pais, region, ingreso, ROW_NUMBER() OVER (PARTITION BY region ORDER BY ingreso DESC) AS n FROM paises) WHERE n = 1',
+  m77: 'SELECT p.region, ROUND(AVG(b.esperanza_vida - a.esperanza_vida), 1) AS g FROM historia a JOIN historia b ON b.pais = a.pais JOIN paises p ON a.pais = p.pais WHERE a.anio = 1955 AND b.anio = 2005 GROUP BY p.region ORDER BY g DESC'
 };
 const MAL = {
   m02: 'SELECT nombre FROM juegos LIMIT 10', m04: 'SELECT nombre FROM juegos WHERE precio < 1', m08: "SELECT nombre FROM juegos WHERE nombre = 'zombie'",
@@ -60,6 +87,14 @@ const MAL = {
   m41: "SELECT COUNT(*) FROM juegos j JOIN etiquetas e ON e.appid = j.appid WHERE e.etiqueta <> 'Indie'",
   m43: 'SELECT ROUND(AVG(n), 1) FROM (SELECT COUNT(*) AS n FROM juegos GROUP BY editor)',
   m47: 'SELECT anio, nombre, positivas FROM juegos WHERE anio BETWEEN 2014 AND 2018 ORDER BY positivas DESC LIMIT 5',
+  m53: 'SELECT titulo, imdb FROM peliculas WHERE votos_imdb >= 100000 ORDER BY imdb LIMIT 3',
+  m56: 'SELECT genero, COUNT(*) AS n FROM peliculas GROUP BY genero ORDER BY n DESC LIMIT 5',
+  m58: 'SELECT genero, ROUND(AVG(imdb), 2) AS nota FROM peliculas GROUP BY genero HAVING COUNT(*) >= 100 ORDER BY nota DESC',
+  m62: 'SELECT COUNT(*) FROM peliculas WHERE duracion_min = NULL',
+  m64: 'SELECT anio / 10 AS decada, COUNT(*) AS peliculas FROM peliculas WHERE anio < 2020 GROUP BY decada ORDER BY decada',
+  m65: 'SELECT anio, titulo, imdb FROM peliculas WHERE anio BETWEEN 2005 AND 2009 ORDER BY imdb DESC LIMIT 5',
+  m75: "SELECT p.pais FROM paises p JOIN historia h ON h.pais = p.pais WHERE p.region = 'america'",
+  m77: 'SELECT p.region, ROUND(AVG(a.esperanza_vida), 1) AS ganancia FROM historia a JOIN paises p ON p.pais = a.pais GROUP BY p.region ORDER BY ganancia DESC',
   m17: 'SELECT anio, COUNT(*) FROM juegos GROUP BY anio HAVING COUNT(*) > 10', m23: 'SELECT g.genero, ROUND(AVG(j.positivas * 100.0 / (j.positivas + j.negativas)), 1) AS pct FROM generos g JOIN juegos j ON j.appid = g.appid GROUP BY g.genero ORDER BY pct DESC'
 };
 
@@ -117,7 +152,7 @@ const MAL = {
   if (ids.size !== Arbol.nodos().length) { ok = false; console.log('ids repetidos'); }
   // niveles jugables cubren 1-12 una sola vez
   const cub = [].concat(...Arbol.nodos().filter(n => n.modo === 'jugable').map(n => n.niveles)).sort((a, b) => a - b).join();
-  if (cub !== '1,2,3,4,5,6,7,8,9,10,11,12') { ok = false; console.log('niveles sql mal cubiertos', cub); }
+  if (cub !== '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17') { ok = false; console.log('niveles sql mal cubiertos', cub); }
   // estados
   const st = { hechas: {} };
   const e = id => Arbol.estado(Arbol.porId(id), st, ctx.M);

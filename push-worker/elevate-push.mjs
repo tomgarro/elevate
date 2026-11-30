@@ -5,6 +5,7 @@
 //   Secret   VAPID_JWK   la clave privada que muestra /claves la primera vez
 //   KV       SUBS        un espacio KV donde se guardan las suscripciones (máx. 20)
 //   Cron     0 13 * * SAT  sábados 13:00 UTC = 10:00 en Buenos Aires
+//   Cron     0 18 * * MON-FRI  15:00 en Buenos Aires (solo a quien eligió «también entre semana»)
 //
 // Rutas:
 //   GET  /          estado
@@ -95,6 +96,17 @@ function mensaje(d) {
   return { title: 'Sábado de cofre ☕', body: 'Te espera «' + d.proxima + '». ' + frases[(d.hechas || 0) % frases.length] };
 }
 
+/** Aviso de entre semana (pausa de pucho): una pregunta del día que se responde con SQL en 5 minutos. Nunca reta. */
+const PREGUNTAS = ['¿Cuál es la película más larga de la cartelera?', '¿Qué país ganó más años de vida desde 1955?', '¿En qué mes se estrenan más películas?', '¿Qué director tiene la mejor nota promedio?',
+  '¿Cuántos juegos gratis hay en el cofre?', '¿Qué distribuidora recaudó más en el mundo?', '¿Qué año salieron más juegos en Steam?', '¿Dónde quedó Uruguay en la historia del mundo?',
+  '¿Qué región del mundo vive más años?', '¿Cuál es la película más rentable de todas?', '¿Qué desarrollador tiene más juegos en Steam?', '¿Cuántos países tienen más de 100 millones de habitantes?'];
+function mensajeSemana(d, cuando) {
+  const dia = Math.floor(((cuando || new Date()).getTime() - 3 * 36e5) / 864e5), q = PREGUNTAS[((dia % PREGUNTAS.length) + PREGUNTAS.length) % PREGUNTAS.length];
+  return { title: 'Pausa de pucho', body: q + ' Una consulta de SQL y listo.' + (d && d.proxima ? ' Te espera «' + d.proxima + '».' : '') };
+}
+/** Día de la semana en Buenos Aires (0 = domingo). */
+const diaAR = (cuando) => new Date(cuando.getTime() - 3 * 36e5).getUTCDay();
+
 const clave = async (endpoint) => 'sub:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(endpoint))).slice(0, 32);
 const permitido = (o) => ORIGENES.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 function json(o, st, req) {
@@ -157,7 +169,7 @@ export default {
       const k = await clave(s.endpoint), previa = await env.SUBS.get(k);
       if (!previa && (await env.SUBS.list({ prefix: 'sub:', limit: MAX_SUBS })).keys.length >= MAX_SUBS) return json({ ok: false, error: 'lleno' }, 429, req);
       const ant = previa ? JSON.parse(previa) : {};
-      await env.SUBS.put(k, JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, proxima: String(b.proxima || '').slice(0, 80), hechas: Math.max(0, Math.min(999, b.hechas | 0)), prueba: ant.prueba || 0 }));
+      await env.SUBS.put(k, JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, proxima: String(b.proxima || '').slice(0, 80), hechas: Math.max(0, Math.min(999, b.hechas | 0)), dias: b.dias === 'sem' ? 'sem' : 'sab', prueba: ant.prueba || 0 }));
       return json({ ok: true }, 200, req);
     }
     if (u.pathname === '/progreso') {   // sincroniza el progreso entre dispositivos con una clave personal
@@ -178,20 +190,23 @@ export default {
       if (!d) return json({ ok: false, error: 'no_suscripto' }, 404, req);
       if (Date.now() - (d.prueba || 0) < 60000) return json({ ok: false, error: 'espera' }, 429, req);
       d.prueba = Date.now(); await env.SUBS.put(k, JSON.stringify(d));
-      const m = mensaje(d), st = await enviarA(env, d, { title: '🔔 Prueba · ' + m.title, body: m.body });
+      const m = d.dias === 'sem' ? mensajeSemana(d) : mensaje(d), st = await enviarA(env, d, { title: '🔔 Prueba · ' + m.title, body: m.body });
       return json({ ok: st >= 200 && st < 300, status: st }, 200, req);
     }
     return json({ ok: false, error: 'ruta' }, 404, req);
   },
 
-  /** Cron de los sábados: un aviso por dispositivo; borra los que ya no existen (404/410). */
+  /** Cron: sábados 10:00 (todos) y lunes a viernes 15:00 (solo quien lo eligió, dias = «sem»). Borra los que ya no existen (404/410). */
   async scheduled(ev, env, ctx) {
     if (!env.VAPID_JWK || !env.SUBS) return;
+    const cuando = new Date(ev && ev.scheduledTime || Date.now()), dow = diaAR(cuando), semana = dow >= 1 && dow <= 5;
+    if (dow === 0) return;
     for (const [k, d] of await todas(env)) {
-      const st = await enviarA(env, d, mensaje(d));
+      if (semana && d.dias !== 'sem') continue;
+      const st = await enviarA(env, d, semana ? mensajeSemana(d, cuando) : mensaje(d));
       if (st === 404 || st === 410) await env.SUBS.delete(k);
     }
   }
 };
 
-export { cifrar, vapid, publicaDe, mensaje, unir };
+export { cifrar, vapid, publicaDe, mensaje, mensajeSemana, unir };

@@ -15,3 +15,8 @@
 - **Qué es:** un aviso guardado para quien le pone a una columna el alias «pila» (o «pilas»), como en la lección de GROUP BY.
 - **Cómo se activa:** en una misión o en el Laboratorio, escribir `COUNT(*) AS pila` (o `AS pilas`) y ejecutar. Sale una sola vez.
 - **Cómo se apaga:** borrar la línea marcada con 🥚 v1.6 en la función `huevo` de `src/app.html` y correr `python3 build.py`.
+
+## v2.2.0 · Los años de Argentina
+- **Qué es:** un aviso guardado para quien mira a Argentina en el tiempo con los datos del mundo.
+- **Cómo se activa:** una consulta que nombre `'Argentina'` y la columna `esperanza_vida` y devuelva filas (la misión «Argentina en el tiempo» o el Laboratorio). Sale una sola vez.
+- **Cómo se apaga:** borrar la línea marcada con 🥚 v2.2 en la función `huevo` de `src/app.html` y correr `python3 build.py`.
