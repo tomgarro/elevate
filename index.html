@@ -330,7 +330,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 1.4.1 · Tipografía Google Sans (OFL)</p>
+        <p>Versión 1.5.0 · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
         <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
@@ -798,8 +798,8 @@ if (typeof module !== 'undefined') module.exports = Motor;
 </script>
 <script>
 'use strict';
-var VERSION = '1.4.1';
-var PUSH_URL = '';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
+var VERSION = '1.5.0';
+var PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var SQL, db, dbBytes;

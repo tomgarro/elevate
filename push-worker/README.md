@@ -8,7 +8,7 @@ Manda el aviso de los sábados a las 10:00 (Buenos Aires). Mismo patrón que Cub
 3. **Storage & Databases → KV → Create**: nombre `elevate-subs`.
 4. En el Worker: **Settings → Bindings → Add → KV namespace**. Variable: `SUBS`, espacio: `elevate-subs`.
 5. Abrí `https://elevate-push.TU-USUARIO.workers.dev/claves`, copiá el valor y cargalo en **Settings → Variables and Secrets → Add**, tipo **Secret**, nombre `VAPID_JWK`.
-6. **Settings → Triggers → Cron Triggers → Add**: `0 13 * * 6` (sábados 13:00 UTC = 10:00 en Argentina).
+6. **Settings → Triggers → Cron Triggers → Add**: `0 13 * * SAT` (sábados 13:00 UTC = 10:00 en Argentina; en Cloudflare el número 6 es viernes, por eso se usa SAT).
 7. Pegá la dirección del Worker en `PUSH_URL` de `build.py`, `python3 build.py` y push.
 
 ## Rutas

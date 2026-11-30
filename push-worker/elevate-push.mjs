@@ -4,7 +4,7 @@
 // Lo que necesita el Worker (Settings):
 //   Secret   VAPID_JWK   la clave privada que muestra /claves la primera vez
 //   KV       SUBS        un espacio KV donde se guardan las suscripciones (máx. 20)
-//   Cron     0 13 * * 6  sábados 13:00 UTC = 10:00 en Buenos Aires
+//   Cron     0 13 * * SAT  sábados 13:00 UTC = 10:00 en Buenos Aires
 //
 // Rutas:
 //   GET  /          estado

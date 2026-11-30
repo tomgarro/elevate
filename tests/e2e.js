@@ -56,7 +56,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   const xp = await pg.evaluate(() => JSON.parse(localStorage.getItem('elevate.sql.v1')).xp); ok(xp > 0, 'XP guardado: ' + xp);
   await pg.click('#btnAjustes'); const codigo = await pg.inputValue('#codigoSalida'); ok(codigo.length > 50, 'código de progreso');
   await pg.waitForFunction(() => /falta conectar/.test(document.querySelector('#avisoEstado').textContent), null, { timeout: 3000 }).catch(() => {});
-  ok(/falta conectar/.test(await pg.textContent('#avisoEstado')), 'avisos: explica que falta Cloudflare');
+  ok(await pg.evaluate(() => /^https:\/\/elevate-push\./.test(PUSH_URL)) && !/falta conectar/.test(await pg.textContent('#avisoEstado')), 'avisos: la app apunta al Worker de Cloudflare');
   await pg.screenshot({ path: SHOTS + '/8-ajustes.png' });
   // otro dispositivo: pega el código
   const ctx2 = await b.newContext(), p2 = await ctx2.newPage(); await p2.goto('http://localhost:8765/'); await p2.waitForSelector('#cargando', { state: 'detached', timeout: 20000 });
