@@ -366,7 +366,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 2.2.0 · Tipografía Google Sans (OFL)</p>
+        <p>Versión 2.2.1 · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
         <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
@@ -1337,7 +1337,7 @@ if (typeof module !== 'undefined') module.exports = { RAMAS: RAMAS, Arbol: Arbol
 </script>
 <script>
 'use strict';
-var VERSION = '2.2.0';
+var VERSION = '2.2.1';
 var PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -1862,6 +1862,9 @@ $('#btnSyncCopiar').onclick = function () { var t = $('#syncKey'); t.select(); (
 $('#btnSyncAhora').onclick = function () { sincronizar(true); };
 $('#btnSyncOff').onclick = function () { delete st.syncKey; delete st.syncUlt; guardar(); syncPintar(); toast('Sincronización desactivada en este dispositivo'); };
 document.addEventListener('visibilitychange', function () { if (!document.hidden) sincronizar(); });
+window.addEventListener('focus', function () { sincronizar(); });
+window.addEventListener('online', function () { sincronizar(); });
+setInterval(function () { if (!document.hidden) sincronizar(); }, 30000);   // casi en vivo: cada 30 s con la app abierta
 $('#btnBorrar').onclick = function () { $('#borrarConf').hidden = false; };
 $('#btnBorrarSi').onclick = function () { localStorage.removeItem(CLAVE); location.reload(); };
 
