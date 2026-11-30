@@ -33,7 +33,7 @@ const MAL = {
   m09: 'SELECT nombre, positivas FROM juegos ORDER BY positivas LIMIT 10', m11: 'SELECT nombre, positivas FROM juegos ORDER BY positivas DESC LIMIT 10',
   m14: 'SELECT nombre, positivas * 100 / (positivas + negativas) AS pct FROM juegos ORDER BY positivas DESC LIMIT 10',
   m15: 'SELECT nombre, precio, ROUND(positivas * 100.0 / (positivas + negativas), 1) AS pct FROM juegos WHERE precio < 5 ORDER BY pct DESC LIMIT 10',
-  m17: 'SELECT anio, COUNT(*) FROM juegos GROUP BY anio ORDER BY anio DESC', m23: 'SELECT g.genero, ROUND(AVG(j.positivas * 100.0 / (j.positivas + j.negativas)), 1) AS pct FROM generos g JOIN juegos j ON j.appid = g.appid GROUP BY g.genero ORDER BY pct DESC'
+  m17: 'SELECT anio, COUNT(*) FROM juegos GROUP BY anio HAVING COUNT(*) > 10', m23: 'SELECT g.genero, ROUND(AVG(j.positivas * 100.0 / (j.positivas + j.negativas)), 1) AS pct FROM generos g JOIN juegos j ON j.appid = g.appid GROUP BY g.genero ORDER BY pct DESC'
 };
 
 (async () => {

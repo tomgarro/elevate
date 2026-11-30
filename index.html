@@ -166,6 +166,22 @@ td.nulo{color:var(--tx3);font-style:italic}
 .capa.on{display:flex}
 .premio{width:min(540px,100%);text-align:center;padding:34px 28px 26px;position:relative;overflow:hidden;animation:sube .35s ease-out;background:var(--s1);border-color:var(--line2)}
 @keyframes sube{from{transform:translateY(14px);opacity:0}}
+.leccion .idea{font-size:15.5px;color:var(--tx);margin:10px 0}
+.ej{margin:12px 0;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#050506}
+.ej pre{margin:0 0 10px;font:400 13.5px/1.7 var(--mono);white-space:pre-wrap;color:var(--tx2)}
+.ej .ejres{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.ej .ejres>div>.lab{display:block;margin-bottom:6px}
+.ej table{font-size:12.5px}.ej th,.ej td{padding:5px 10px}.ej .tabla{max-height:none;overflow:auto}
+.ej .flecha{display:none}
+.pasos{margin:10px 0 4px;padding:0;list-style:none;text-align:left;counter-reset:p}
+.pasos li{counter-increment:p;display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--tx2)}
+.pasos li::before{content:counter(p);font:400 12px var(--mono);color:var(--tx3);width:18px;flex:none;padding-top:2px}
+.pasos code{color:var(--tx)}
+.leer{margin-top:16px;text-align:left}
+.leer summary{cursor:pointer;font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);list-style:none}
+.leer summary::-webkit-details-marker{display:none}
+.leer summary::before{content:"+ "}.leer[open] summary::before{content:"− "}
+.leer .nota{font-size:13px;color:var(--tx3);margin:6px 0 0}
 .premio.dentro{width:100%;margin-top:18px}
 .premio .marca{position:relative;width:76px;height:76px;margin:0 auto 14px;color:var(--w)}
 .premio .marca svg{width:100%;height:100%;position:relative}
@@ -330,7 +346,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
-        <p>Versión 1.5.0 · Tipografía Google Sans (OFL)</p>
+        <p>Versión 1.6.0 · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar mi progreso</button>
         <span id="borrarConf" hidden> ¿Seguro? <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
       </div>
@@ -633,21 +649,29 @@ var MISIONES = [
   { id: 'm16', nivel: 5, titulo: 'Precio promedio',
     historia: '¿Cuánto sale, en promedio, un juego del cofre? Traé el <b>precio promedio</b>.',
     aprende: 'Algunas funciones resumen toda una columna en un número: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code> (promedio), <code>MIN</code>, <code>MAX</code>. Ejemplo: <code>SELECT MAX(precio) FROM juegos</code>.',
+    idea: 'Una función de resumen toma muchas filas y devuelve <b>una sola respuesta</b>. Es como preguntarle a la tabla «¿cuál es el máximo?» en vez de pedirle todas las filas.',
+    ejemplo: { antes: 'SELECT positivas FROM juegos LIMIT 6', tAntes: 'Muchas filas (muestra de 6)', sql: 'SELECT MAX(positivas) FROM juegos', tDespues: 'Una sola fila: el mayor valor de toda la tabla' },
     base: 'SELECT ___\nFROM juegos', sol: 'SELECT AVG(precio) FROM juegos',
     pistas: ['AVG(precio)'] },
-  { id: 'm17', nivel: 5, titulo: 'Juegos por año', orden: true,
-    historia: 'Traé cada <b>año</b> y <b>cuántos juegos</b> salieron ese año, ordenado por año.',
+  { id: 'm17', nivel: 5, titulo: 'Juegos por año',
+    historia: 'Traé cada <b>año</b> y <b>cuántos juegos</b> salieron ese año.',
     aprende: '<code>GROUP BY</code> arma un grupo por cada valor distinto de una columna, y <code>COUNT(*)</code> cuenta dentro de cada grupo. Es lo que usarías, por ejemplo, para saber cuántos juegos hay por cada edad mínima.',
-    base: 'SELECT anio, COUNT(*) AS juegos\nFROM juegos\nGROUP BY ___\nORDER BY ___', sol: 'SELECT anio, COUNT(*) AS juegos FROM juegos GROUP BY anio ORDER BY anio',
-    pistas: ['Agrupá y ordená por la misma columna.', 'GROUP BY anio ORDER BY anio'] },
+    idea: 'Imaginá que volcás todos los juegos sobre una mesa y los separás en <b>pilas</b>, una pila por cada valor de una columna. <code>GROUP BY</code> arma las pilas y <code>COUNT(*)</code> cuenta cuántos hay en cada una. El resultado tiene <b>una fila por pila</b>.',
+    ejemplo: { antes: 'SELECT nombre, edad_minima FROM juegos WHERE edad_minima > 0 LIMIT 8', tAntes: 'Filas sueltas (muestra)', sql: 'SELECT edad_minima, COUNT(*) AS juegos FROM juegos GROUP BY edad_minima', tDespues: 'Una fila por edad mínima, con el tamaño de su pila' },
+    base: 'SELECT anio, COUNT(*) AS juegos\nFROM juegos\nGROUP BY ___', sol: 'SELECT anio, COUNT(*) AS juegos FROM juegos GROUP BY anio',
+    pistas: ['¿Por qué columna querés armar las pilas? La misma que mostrás en el SELECT.', 'GROUP BY anio'] },
   { id: 'm18', nivel: 5, titulo: 'Los que más publican', orden: true,
     historia: 'Traé los <b>3 desarrolladores con más juegos</b> en el cofre y cuántos tiene cada uno.',
     aprende: 'Podés ordenar por el resultado de un conteo, o por el nombre que le pusiste con <code>AS</code>, igual que con cualquier otra columna.',
+    idea: 'Una vez armadas las pilas, el conteo es una columna más: podés <b>ordenar las pilas por tamaño</b> y quedarte con las más grandes usando <code>LIMIT</code>, igual que con filas sueltas.',
+    ejemplo: { antes: '', sql: 'SELECT linux, COUNT(*) AS cantidad FROM juegos GROUP BY linux ORDER BY cantidad DESC', tDespues: 'Dos pilas (con y sin Linux), la más grande primero' },
     base: 'SELECT desarrollador, COUNT(*) AS cantidad\nFROM juegos\n', sol: 'SELECT desarrollador, COUNT(*) AS cantidad FROM juegos GROUP BY desarrollador ORDER BY cantidad DESC LIMIT 3',
     pistas: ['GROUP BY desarrollador.', 'ORDER BY cantidad DESC LIMIT 3'] },
   { id: 'm19', nivel: 5, titulo: 'Años de oro', orden: true,
     historia: 'Traé los <b>años en que salieron más de 1000 juegos</b>, con la cantidad, ordenados por año.',
     aprende: '<code>WHERE</code> filtra filas antes de agrupar; <code>HAVING</code> filtra grupos después de agrupar, usando el resultado de la cuenta. Ejemplo: <code>HAVING COUNT(*) &gt;= 50</code> deja solo los grupos con 50 filas o más.',
+    idea: 'Hay dos filtros distintos: <code>WHERE</code> descarta <b>juegos sueltos antes</b> de armar las pilas; <code>HAVING</code> descarta <b>pilas enteras después</b>, mirando su tamaño. Si el criterio habla de «cuántos hay» (un conteo), es HAVING.',
+    ejemplo: { antes: 'SELECT edad_minima, COUNT(*) AS juegos FROM juegos GROUP BY edad_minima', tAntes: 'Todas las pilas', sql: 'SELECT edad_minima, COUNT(*) AS juegos FROM juegos GROUP BY edad_minima HAVING COUNT(*) > 100', tDespues: 'Solo sobreviven las pilas de más de 100' },
     base: 'SELECT anio, COUNT(*) AS juegos\nFROM juegos\nGROUP BY anio\n', sol: 'SELECT anio, COUNT(*) AS juegos FROM juegos GROUP BY anio HAVING COUNT(*) > 1000 ORDER BY anio',
     pistas: ['HAVING va después del GROUP BY y antes del ORDER BY.', 'HAVING COUNT(*) > 1000 ORDER BY anio'] },
 
@@ -798,7 +822,7 @@ if (typeof module !== 'undefined') module.exports = Motor;
 </script>
 <script>
 'use strict';
-var VERSION = '1.5.0';
+var VERSION = '1.6.0';
 var PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev';   // Worker de Cloudflare (push-worker/). Vacío = avisos sin conectar.
 var $ = function (s) { return document.querySelector(s); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -1018,11 +1042,60 @@ function pintarMapa() {
 
 /* ── Misión ── */
 var actual = null, ed1, ed2;
+/* ── Lección: idea + ejemplo que se corre de verdad + receta ── */
+function miniTabla(r, max) {
+  if (!r) return '<div class="resinfo">Sin filas</div>';
+  var h = '<div class="tabla"><table><thead><tr>' + r.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  r.values.slice(0, max || 8).forEach(function (f) { h += '<tr>' + f.map(function (v, i) { return '<td' + (typeof v === 'number' ? ' class="num"' : '') + '>' + esc(v === null ? '·' : typeof v === 'number' && !/^(anio|appid|edad_minima)$/i.test(r.columns[i]) && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v) + '</td>'; }).join('') + '</tr>'; });
+  return h + '</tbody></table></div>' + (r.values.length > (max || 8) ? '<div class="resinfo">…y ' + (r.values.length - (max || 8)) + ' más</div>' : '');
+}
+function leccionHtml(m) {
+  var h = '<details class="aprende leccion"><summary>' + (m.idea ? 'Lección · 1 minuto' : 'Lo que necesitás saber') + '</summary>';
+  if (m.idea) h += '<p class="idea">' + m.idea + '</p>';
+  if (m.ejemplo) h += '<div class="ej"><pre>' + pintar(m.ejemplo.sql, true) + '</pre><button class="btn chico" data-ej>Probalo con datos reales</button><div class="ejres"></div></div>';
+  h += '<p>' + (m.idea ? '<span class="lab">Receta</span><br>' : '') + m.aprende + '</p></details>';
+  return h;
+}
+function probarEjemplo(m, btn) {
+  var e = m.ejemplo, dest = btn.parentNode.querySelector('.ejres'), h = '';
+  try {
+    if (e.antes) h += '<div><span class="lab">' + esc(e.tAntes || 'Antes') + '</span>' + miniTabla(correr(e.antes).r, 8) + '</div>';
+    h += '<div><span class="lab">' + esc(e.tDespues || 'Resultado') + '</span>' + miniTabla(correr(e.sql).r, 8) + '</div>';
+  } catch (x) { h = '<p class="muted">No pude correr el ejemplo.</p>'; }
+  dest.innerHTML = h; btn.hidden = true;
+}
+/* Tu consulta, paso a paso: SQL no la lee en el orden en que la escribís; la lee así. */
+function leerConsulta(sql) {
+  var t = sql.replace(/\s+/g, ' ').trim(), prof = [], d = 0, i;
+  for (i = 0; i < t.length; i++) { prof[i] = d; if (t[i] === '(') d++; else if (t[i] === ')') d--; }
+  var re = /\b(SELECT|FROM|(?:LEFT |INNER )?JOIN|ON|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT)\b/gi, m, marcas = [];
+  while ((m = re.exec(t))) if (prof[m.index] === 0) marcas.push({ k: m[1].toUpperCase().replace(/^(LEFT|INNER) /, ''), i: m.index, f: m.index + m[0].length });
+  var p = {}; marcas.forEach(function (x, j) { var txt = t.slice(x.f, j + 1 < marcas.length ? marcas[j + 1].i : t.length).trim(); (p[x.k] = p[x.k] || []).push(txt); });
+  var c = function (x) { return '<code>' + esc(x) + '</code>'; }, o = [], agr = !!p['GROUP BY'];
+  if (p.FROM) o.push('Tomó todas las filas de ' + c(p.FROM[0]) + '.');
+  if (p.JOIN) p.JOIN.forEach(function (j, n) { o.push('Pegó cada fila con la de ' + c(j) + ' que coincide' + (p.ON && p.ON[n] ? ' (' + c(p.ON[n]) + ')' : '') + '.'); });
+  if (p.WHERE) o.push('Se quedó solo con las filas donde ' + c(p.WHERE[0]) + '.');
+  if (agr) o.push('Armó una pila por cada valor distinto de ' + c(p['GROUP BY'][0]) + '. Desde acá trabaja con pilas, no con filas sueltas.');
+  if (p.HAVING) o.push('Tiró las pilas que no cumplen ' + c(p.HAVING[0]) + '.');
+  if (p.SELECT) {
+    var f = p.SELECT[0], nota = /COUNT\(/i.test(f) ? ' <b>COUNT</b> cuenta filas' : /AVG\(/i.test(f) ? ' <b>AVG</b> promedia' : /SUM\(/i.test(f) ? ' <b>SUM</b> suma' : /(MAX|MIN)\(/i.test(f) ? ' <b>MAX/MIN</b> busca el mayor/menor' : '';
+    o.push('Eligió qué mostrar: ' + c(f) + '.' + (nota ? nota + (agr ? ' dentro de cada pila.' : ' en todo el resultado.') : ''));
+  }
+  if (p['ORDER BY']) o.push('Ordenó el resultado por ' + c(p['ORDER BY'][0]) + '.');
+  if (p.LIMIT) o.push('Cortó: se quedó con las primeras ' + c(p.LIMIT[0]) + ' filas.');
+  return o;
+}
+function pasosHtml(sql) {
+  var o; try { o = leerConsulta(sql); } catch (e) { return ''; }
+  if (!o.length) return '';
+  return '<details class="leer" open><summary>Cómo la resolvió SQL, paso a paso</summary><ol class="pasos">' + o.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol><p class="nota">SQL no sigue el orden en que la escribís: primero arma las filas, después filtra, agrupa y recién al final elige qué mostrar.</p></details>';
+}
 function abrirMision(id) {
   var m = MISIONES.filter(function (x) { return x.id === id; })[0]; if (!m) return;
   actual = m; m._pistas = 0;
   var nv = NIVELES[m.nivel - 1], hc = st.hechas[m.id];
-  $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p><details class="aprende"><summary>Lo que necesitás saber</summary><p>' + m.aprende + '</p></details>';
+  $('#enunciado').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'Nivel ' + nv.n + ' · ' + nv.nombre + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p>' + leccionHtml(m);
+  $('#enunciado').querySelector('[data-ej]') && $('#enunciado').querySelector('[data-ej]').addEventListener('click', function () { probarEjemplo(m, this); });
   if (st.libre[m.id]) { edM.usar('libre'); edM.libre.set(st.libre[m.id]); } else { edM.usar('plantilla'); edM.pl.cargar(m.base, st.campos[m.id]); if (matchMedia('(pointer:fine)').matches) setTimeout(function () { edM.pl.foco(); }, 30); }
   $('#pistas').innerHTML = ''; fb('fb1'); $('#res1').innerHTML = ''; $('#ganaste').innerHTML = '';
   $('#btnPista').disabled = !m.pistas.length; $('#btnSol').hidden = !!m.libre;
@@ -1041,9 +1114,9 @@ function ejecutarMision() {
   var c = Motor.corregir(m, out.r, esperado(m));
   if (!c.ok) { fb('fb1', 'info', esc(c.msg)); return; }
   fb('fb1');
-  ganar(m, out.r);
+  ganar(m, out.r, sql);
 }
-function ganar(m, r) {
+function ganar(m, r, sql) {
   var previa = st.hechas[m.id], base = Motor.xpMision(m), xp = 0;
   if (!previa) {
     xp = base; if (m._sol) xp = Math.ceil(base / 2); if (esSabado()) xp *= 2;
@@ -1057,7 +1130,7 @@ function ganar(m, r) {
   var h = '<div class="marca">' + LOGO + '</div><div class="est">' + (previa ? 'Misión repetida' : 'Misión cumplida') + '</div><h2>' + esc(m.titulo) + '</h2>';
   if (xp) h += '<div class="xpgana">+' + xp + ' XP</div><div class="muted" style="font-size:13px">' + (esSabado() ? 'XP doble de sábado · ' : '') + (m._sol ? 'mitad por mirar la solución, igual suma' : m._pistas ? 'con ' + m._pistas + (m._pistas === 1 ? ' pista' : ' pistas') : 'sin ayuda') + '</div>';
   if (subio) h += '<div class="nuevo-logro">' + ic('arriba') + '<span>Subiste a nivel ' + Motor.nivelDe(st.xp) + ': <b>' + Motor.titulo(Motor.nivelDe(st.xp)) + '</b></span></div>';
-  h += lootHtml(r);
+  h += pasosHtml(sql || '') + lootHtml(r);
   nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + ic(l.ico) + '<span>Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</span></div>'; });
   h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-sig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-mapa>Mapa</button></div>';
   ganaste(h);
@@ -1106,6 +1179,7 @@ function chequearLogros(silencioso) {
 
 /* 🥚 Huevo: quien mira sqlite_master encuentra una tabla que no está en el mapa. */
 function huevo(sql, out) {
+  /* 🥚 v1.6 */ if (/\bAS\s+pilas?\b/i.test(sql) && !st.vPila) { st.vPila = 1; guardar(); toast('«pila» como nombre de columna. Eso es entender GROUP BY.'); }
   /* 🥚 v1.3 */ if (out.r && out.r.values.length === 1 && out.r.values[0].length === 1 && out.r.values[0][0] === 42 && !st.v42) { st.v42 = 1; guardar(); toast('42. La respuesta a todo… menos a esta misión.'); }
   if (/sqlite_(master|schema)/i.test(sql)) st.vioMaster = 1;
   if (/cofre_secreto/i.test(sql) && st.vioMaster && !st.logros.arqueo && out.r) {

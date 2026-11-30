@@ -10,3 +10,8 @@
 - **Qué es:** un aviso guardado para cuando una consulta devuelve una sola celda con el valor 42.
 - **Cómo se activa:** en el Laboratorio, `SELECT 42` (o cualquier consulta que dé exactamente 42). Sale una sola vez.
 - **Cómo se apaga:** borrar la línea marcada con 🥚 v1.3 en la función `huevo` de `src/app.html` y correr `python3 build.py`.
+
+## v1.6.0 · Bien nombrada
+- **Qué es:** un aviso guardado para quien le pone a una columna el alias «pila» (o «pilas»), como en la lección de GROUP BY.
+- **Cómo se activa:** en una misión o en el Laboratorio, escribir `COUNT(*) AS pila` (o `AS pilas`) y ejecutar. Sale una sola vez.
+- **Cómo se apaga:** borrar la línea marcada con 🥚 v1.6 en la función `huevo` de `src/app.html` y correr `python3 build.py`.

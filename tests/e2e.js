@@ -91,6 +91,13 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   ok(await pg.evaluate(() => !!document.querySelector('#plant .k') && !!document.querySelector('#plant .col')), 'colores de sintaxis');
   await pg.evaluate(() => { edM.pl.cargar(actual.base); }); await pg.click('#btnRun'); ok(await pg.locator('#plant .campo.falta').count() === 2, 'ejecutar con campos vacíos los marca');
   ok(await pg.evaluate(() => !document.querySelector('details.aprende').open), '«Lo que necesitás saber» arranca cerrado');
+  // lección con ejemplo ejecutable y lectura paso a paso
+  const lect = await pg.evaluate(() => MISIONES.filter((m) => m.sol).map((m) => [m.id, leerConsulta(m.sol).length]));
+  ok(lect.every((x) => x[1] >= 2), 'cada solución se explica en pasos: ' + lect.filter((x) => x[1] < 2).map((x) => x[0]));
+  const g19 = await pg.evaluate(() => leerConsulta(MISIONES.find((m) => m.id === 'm19').sol).join(' | '));
+  ok(/pila/.test(g19) && /Tiró las pilas/.test(g19), 'm19 explica GROUP BY y HAVING: ' + g19.slice(0, 80));
+  await pg.click('nav [data-v="mapa"]'); await pg.evaluate(() => abrirMision('m17')); await pg.click('details.aprende summary'); await pg.click('[data-ej]');
+  ok(await pg.locator('.ej table').count() === 2, 'el ejemplo de la lección muestra antes y después con datos reales');
   // sincronización PC ↔ celu con un Worker simulado (usa la misma función `unir` del Worker real)
   const { unir } = await import(path.join(RAIZ, 'push-worker', 'elevate-push.mjs')); let nube = null;
   const falso = async (r) => { const b = JSON.parse(r.request().postData()); if (b.p) nube = unir(b.p, nube); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, p: nube }) }); };
