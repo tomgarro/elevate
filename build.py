@@ -3,7 +3,7 @@ Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprim
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '2.5.0'
+VERSION = '2.6.0'
 PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev'   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):
@@ -42,6 +42,8 @@ def main():
         # Kit de Tom (mothership/kit): actualización silenciosa y aviso de errores, iguales en todas las apps
         '/*__TOMUPDATE__*/': leer('src', 'tom-update.js'),
         '/*__TOMPUSH__*/': leer('src', 'tom-push-client.js'),
+        '/*__QRCODE__*/': leer('vendor', 'qrcode.min.js'),
+        '/*__TOMPAIR__*/': leer('src', 'tom-pair.js'),
     }
     for k, v in partes.items():
         assert k in html, k

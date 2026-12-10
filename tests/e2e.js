@@ -118,7 +118,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pg.evaluate(() => { PUSH_URL = 'http://sync.test'; }); await pgS.evaluate(() => { PUSH_URL = 'http://sync.test'; });
   await pg.click('nav [data-v="logros"]'); await pg.click('#btnAjustes'); await pg.click('#btnSyncOn'); await pg.waitForFunction(() => st.syncUlt);
   const claveS = await pg.inputValue('#syncKey'); ok(/^[A-Za-z0-9]{20}$/.test(claveS), 'la PC genera la clave de sincronización');
-  await pgS.click('#btnAjustes'); await pgS.fill('#syncIn', claveS); await pgS.click('#btnSyncPegar'); await pgS.waitForFunction(() => st.syncUlt);
+  await pgS.click('#btnAjustes'); await pgS.click('#syncOff details summary'); await pgS.fill('#syncIn', claveS); await pgS.click('#btnSyncPegar'); await pgS.waitForFunction(() => st.syncUlt);
   const xpPC = await pg.evaluate(() => st.xp), xpCel = await pgS.evaluate(() => st.xp);
   ok(xpCel === xpPC && xpPC > 0, 'el celu trae el mismo XP que la PC (' + xpCel + ')');
   await pgS.click('#nav [data-v="mapa"]'); await pgS.click('.mi:not(.hecha):not(:disabled)'); const idm = await pgS.evaluate(() => actual.id);

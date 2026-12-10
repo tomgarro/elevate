@@ -62,6 +62,8 @@ main.wrap{padding-top:36px;padding-bottom:56px}
 .btn.chico.oro,.btn.chico.oro:hover{color:#08090a}
 .btn:disabled{opacity:.4;cursor:default}
 .btn kbd{font:400 11px var(--mono);opacity:.55}
+.qr{display:flex;gap:16px;align-items:center;margin:12px 0}.qr .qrimg{flex:none;background:#fff;border-radius:10px;padding:6px;line-height:0}.qr .qrimg svg{width:180px;height:180px}.qr p{margin:0;color:var(--tx2);font-size:13.5px}
+@media (max-width:600px){.qr{flex-direction:column;align-items:flex-start}}
 /* mapa */
 .hero{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:28px;padding:32px 34px}
 .hero .rama{margin-bottom:14px}
@@ -341,16 +343,23 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       </div>
       <div class="card" id="cardSync">
         <h3>Mismo progreso en todos tus dispositivos</h3>
-        <p id="syncTx">Se sincroniza solo, con una clave personal. En el primer dispositivo tocá «Activar»; en los demás, pegá la misma clave.</p>
+        <p id="syncTx">Se sincroniza solo. En el primer dispositivo tocá «Activar». Para sumar otro, escaneá un QR con la cámara: no hay que copiar nada.</p>
         <div id="syncOff">
-          <div class="acciones" style="margin-top:0"><button class="btn oro" id="btnSyncOn">Activar sincronización</button></div>
-          <textarea class="codigo" id="syncIn" placeholder="¿Ya la activaste en otro dispositivo? Pegá acá la clave" style="height:46px;margin-top:12px"></textarea>
-          <div class="acciones"><button class="btn chico" id="btnSyncPegar">Usar esta clave</button></div>
+          <div class="acciones" style="margin-top:0"><button class="btn oro" id="btnSyncOn">Activar sincronización</button><button class="btn" id="btnSyncPedir">Ya la uso en el celu</button></div>
+          <div class="qr" id="qrPedir" hidden><div class="qrimg"></div><p>Escanealo con la cámara del celu donde ya usás Elevate. Este dispositivo se vincula solo.</p><button class="btn chico" id="btnSyncPedirNo">Cancelar</button></div>
+          <details class="aprende" style="margin-top:12px"><summary>Pegar una clave a mano</summary>
+            <textarea class="codigo" id="syncIn" placeholder="Pegá acá la clave del otro dispositivo" style="height:46px;margin-top:10px"></textarea>
+            <div class="acciones"><button class="btn chico" id="btnSyncPegar">Usar esta clave</button></div>
+          </details>
         </div>
         <div id="syncOn" hidden>
-          <textarea class="codigo" id="syncKey" readonly style="height:46px"></textarea>
-          <div class="acciones"><button class="btn chico" id="btnSyncCopiar">Copiar clave</button><button class="btn chico" id="btnSyncAhora">Sincronizar ahora</button><button class="btn chico" id="btnSyncOff">Desactivar</button></div>
-          <p id="syncEstado" style="margin:8px 0 0"></p>
+          <p id="syncEstado" style="margin:0 0 10px"></p>
+          <div class="qr" id="qrSumar"><div class="qrimg"></div><p>Para sumar otro celu o tablet: escaneá este código con su cámara. Si el otro es una compu sin cámara, tocá ahí «Ya la uso en el celu» y escaneá su código desde acá.</p></div>
+          <div class="acciones"><button class="btn chico" id="btnSyncLink">Compartir link</button><button class="btn chico" id="btnSyncAhora">Sincronizar ahora</button><button class="btn chico" id="btnSyncOff">Desactivar</button></div>
+          <details class="aprende" style="margin-top:12px"><summary>Ver la clave</summary>
+            <textarea class="codigo" id="syncKey" readonly style="height:46px;margin-top:10px"></textarea>
+            <div class="acciones"><button class="btn chico" id="btnSyncCopiar">Copiar clave</button></div>
+          </details>
         </div>
       </div>
       <div class="card" id="cardOlvido">
@@ -385,6 +394,9 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 
 <script type="text/plain" id="wasm64">__WASM_B64__</script>
 <script type="text/plain" id="db64">__DB_B64__</script>
+<script>window.TOM_PAIR = { worker: 'https://tom-push.tomas-garro-95.workers.dev', app: 'elevate' };</script>
+<script>/*__QRCODE__*/</script>
+<script>/*__TOMPAIR__*/</script>
 <script>/*__SQLJS__*/</script>
 <script>/*__MISIONES__*/</script>
 <script>/*__MOTOR__*/</script>
@@ -953,8 +965,34 @@ function syncPintar() {
   var on = !!st.syncKey, ok = !!PUSH_URL;
   $('#syncOff').hidden = on || !ok; $('#syncOn').hidden = !on;
   if (!ok) $('#syncTx').textContent = 'Todavía falta conectar el servicio en Cloudflare. Mientras tanto podés pasar el progreso a mano, abajo.';
-  if (on) { $('#syncKey').value = st.syncKey; $('#syncEstado').textContent = st.syncUlt ? 'Última sincronización: ' + new Date(st.syncUlt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : 'Todavía no sincronizó.'; }
+  if (on) {
+    $('#syncKey').value = st.syncKey;
+    $('#syncEstado').textContent = st.syncUlt ? 'Sincronizado · ' + new Date(st.syncUlt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : 'Todavía no sincronizó.';
+    var q = $('#qrSumar .qrimg'); if (q.dataset.k !== st.syncKey) { q.innerHTML = TomPair.qrSvg(TomPair.joinLink(st.syncKey), 180); q.dataset.k = st.syncKey; }
+  }
 }
+/* Vincular por QR (kit de Tom · tom-pair): el otro dispositivo escanea, sin copiar nada */
+var pedido = null;
+function vincular(k, msg) { st.syncKey = k; guardar(); syncPintar(); sincronizar(true); toast(msg || 'Listo: este dispositivo quedó vinculado'); }
+$('#btnSyncPedir').onclick = function () {
+  if (pedido) pedido.cancel();
+  pedido = TomPair.request();
+  $('#qrPedir .qrimg').innerHTML = TomPair.qrSvg(pedido.link, 180); $('#qrPedir').hidden = false;
+  pedido.done.then(function (k) { $('#qrPedir').hidden = true; pedido = null; vincular(k); },
+    function (e) { $('#qrPedir').hidden = true; pedido = null; if (e && e.message === 'timeout') toast('El código venció. Tocá de nuevo para hacer otro.'); });
+};
+$('#btnSyncPedirNo').onclick = function () { if (pedido) pedido.cancel(); };
+$('#btnSyncLink').onclick = function () {
+  var u = TomPair.joinLink(st.syncKey);
+  if (navigator.share) navigator.share({ title: 'Elevate', text: 'Abrilo en el otro dispositivo para sumarlo', url: u }).catch(function () {});
+  else (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copiado'); }, function () { toast('No pude copiar el link'); });
+};
+(function () {
+  var h = TomPair.fromHash(); if (!h) return;
+  if (h.unir) { if (/^[A-Za-z0-9]{16,64}$/.test(h.unir) && h.unir !== st.syncKey) vincular(h.unir); return; }
+  if (!st.syncKey) { toast('Primero activá la sincronización en este dispositivo.'); return; }
+  TomPair.approve(h.aprobar, st.syncKey).then(function () { toast('Listo: el otro dispositivo ya está vinculado'); }, function () { toast('Ese código ya venció. Hacé uno nuevo en el otro dispositivo.'); });
+})();
 function claveNueva() { var a = new Uint8Array(20), c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', s = ''; crypto.getRandomValues(a); for (var i = 0; i < 20; i++) s += c[a[i] % c.length]; return s; }
 $('#btnSyncOn').onclick = function () { st.syncKey = claveNueva(); guardar(); syncPintar(); sincronizar(true); };
 $('#btnSyncPegar').onclick = function () { var k = $('#syncIn').value.trim(); if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { toast('Esa clave no parece completa. Copiala entera.'); return; } st.syncKey = k; $('#syncIn').value = ''; guardar(); syncPintar(); sincronizar(true); };

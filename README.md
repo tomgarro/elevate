@@ -6,7 +6,7 @@ Mi árbol de habilidades gamificado: cada rama es una habilidad profesional que 
 Aprender SQL jugando: 26 misiones sobre 11.353 juegos reales de Steam, con XP, niveles, racha semanal, logros y un aviso los sábados. El motor SQLite y la base viajan dentro de `index.html`.
 
 - **Usarla:** abrí la página y tocá «Empezar». En la compu (Chrome/Edge) o el celu: Ajustes → Instalar.
-- **Pasar el progreso** entre compu y celu: Ajustes → copiar código / pegar código.
+- **Mismo progreso en todos lados**: Ajustes → Activar sincronización; para sumar otro dispositivo, escaneá el QR (una compu sin cámara muestra el suyo y lo escaneás desde el celu).
 
 ## Cómo crece
 Cada rama nueva suma sus misiones y su base (o su motor) en `src/`, y guarda su propio progreso (`elevate.<rama>.v1`). XP, racha y avisos son de toda la plataforma.

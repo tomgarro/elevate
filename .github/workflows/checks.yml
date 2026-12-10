@@ -13,3 +13,4 @@ jobs:
         run: python3 build.py && git diff --exit-code index.html sw.js app.json
       - run: node tests/misiones.test.js && node tests/push.test.mjs && node tests/sync.test.js
       - run: node tests/e2e.js
+      - run: pip install playwright && python3 -m playwright install chromium && python3 tests/e2e_vincular.py
