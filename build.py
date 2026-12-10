@@ -3,7 +3,7 @@ Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprim
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '2.4.0'
+VERSION = '2.5.0'
 PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev'   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):
@@ -39,6 +39,9 @@ def main():
         '__LOGO__': logo,
         '__VERSION__': VERSION,
         '__PUSH_URL__': PUSH_URL,
+        # Kit de Tom (mothership/kit): actualización silenciosa y aviso de errores, iguales en todas las apps
+        '/*__TOMUPDATE__*/': leer('src', 'tom-update.js'),
+        '/*__TOMPUSH__*/': leer('src', 'tom-push-client.js'),
     }
     for k, v in partes.items():
         assert k in html, k
@@ -49,6 +52,12 @@ def main():
     sw = re.sub(r"const CACHE = 'elevate-[^']*'", "const CACHE = 'elevate-" + VERSION + "'", leer('sw.js'))
     with open(os.path.join(AQUI, 'sw.js'), 'w') as f:
         f.write(sw)
+    # app.json: la versión que miran los equipos para actualizarse solos, y la ficha para la suite
+    import json
+    app = {'id': 'elevate', 'name': 'Elevate', 'version': VERSION, 'url': 'https://tomgarro.github.io/elevate/', 'icon': 'icons/icon-512.png',
+           'accent': '#08090a', 'language': 'es-AR', 'push': {'topics': ['all']}, 'devices': ['phone', 'iphone', 'pc', 'tablet'], 'repo': 'tomgarro/elevate'}
+    with open(os.path.join(AQUI, 'app.json'), 'w') as f:
+        f.write(json.dumps(app, ensure_ascii=False, indent=2) + '\n')
     print('index.html', len(html) // 1024, 'KB · v' + VERSION)
 
 if __name__ == '__main__':

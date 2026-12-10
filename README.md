@@ -14,7 +14,7 @@ Cada rama nueva suma sus misiones y su base (o su motor) en `src/`, y guarda su 
 ## Para desarrollar
 ```
 python3 tools/make_db.py      # data/steam.csv → data/botin.db (solo si cambia la muestra)
-python3 build.py              # src/ + vendor/ + data/ → index.html (nunca editar index.html a mano)
+python3 build.py              # src/ + vendor/ + data/ → index.html y app.json (nunca editar index.html a mano)
 node tests/misiones.test.js   # cada misión contra la base real
 node tests/push.test.mjs      # Worker de avisos
 node tests/e2e.js             # Chromium: misiones, offline, celu
@@ -22,3 +22,7 @@ node tests/e2e.js             # Chromium: misiones, offline, celu
 
 ## Datos
 «Steam Store Games (Clean dataset)», Nik Davis, Kaggle, CC BY 4.0. Muestra: juegos con 50+ reseñas, sin contenido sexual. Tienda del Reino Unido, mayo 2019: precios en libras (£). Motor: [sql.js](https://github.com/sql-js/sql.js) (MIT).
+
+## Publicar una versión
+Subir `VERSION` en `build.py`, `python3 build.py`, una línea en `CHANGELOG.md` y un commit `vX.Y.Z · …`. Los equipos se actualizan solos.
+Sigue los estándares de `tomgarro/mothership` → `kit/STANDARDS.md` (`src/tom-update.js` y `src/tom-push-client.js` son copias del kit).

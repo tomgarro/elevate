@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elevate</title>
 <meta name="theme-color" content="#08090a">
+<meta name="app-version" content="__VERSION__">
 <meta name="description" content="Elevate: tu árbol de habilidades. Rama 1: SQL con juegos de Steam. Funciona sin internet.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1027,5 +1028,12 @@ async function avisoActualizar(sub) {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
+<script>/* Kit de Tom: se actualiza sola (nunca con una consulta o un código a medio escribir) y avisa errores a Tom */
+window.TOM_UPDATE = { sw: false, canReload: function () {
+  return ![].some.call(document.querySelectorAll('textarea:not([readonly]), input:not([readonly])'), function (t) { return t.offsetParent && t.type !== 'checkbox' && t.type !== 'range' && t.value.trim(); });
+} };
+window.TOM_PUSH = { worker: 'https://tom-push.tomas-garro-95.workers.dev', app: 'elevate' };</script>
+<script>/*__TOMUPDATE__*/</script>
+<script>/*__TOMPUSH__*/</script>
 </body>
 </html>

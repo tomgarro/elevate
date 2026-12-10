@@ -1,0 +1,15 @@
+# Cada push: index.html al día con build.py, misiones contra la base real, Worker, sincronización y la app en Chromium.
+name: checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: index.html, sw.js y app.json generados con build.py
+        run: python3 build.py && git diff --exit-code index.html sw.js app.json
+      - run: node tests/misiones.test.js && node tests/push.test.mjs && node tests/sync.test.js
+      - run: node tests/e2e.js

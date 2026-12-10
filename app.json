@@ -1,0 +1,21 @@
+{
+  "id": "elevate",
+  "name": "Elevate",
+  "version": "2.5.0",
+  "url": "https://tomgarro.github.io/elevate/",
+  "icon": "icons/icon-512.png",
+  "accent": "#08090a",
+  "language": "es-AR",
+  "push": {
+    "topics": [
+      "all"
+    ]
+  },
+  "devices": [
+    "phone",
+    "iphone",
+    "pc",
+    "tablet"
+  ],
+  "repo": "tomgarro/elevate"
+}
