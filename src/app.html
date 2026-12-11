@@ -6,7 +6,7 @@
 <title>Elevate</title>
 <meta name="theme-color" content="#08090a">
 <meta name="app-version" content="__VERSION__">
-<meta name="description" content="Elevate: tu árbol de habilidades. Rama 1: SQL con juegos de Steam. Funciona sin internet.">
+<meta name="description" content="Elevate: tu árbol de habilidades. Ramas jugables: SQL y automatización con n8n. Funciona sin internet.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -235,6 +235,52 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 .cargando .cofre{width:84px;height:84px;margin:0 auto 18px;color:var(--w);animation:late 1.6s ease-in-out infinite}
 .cargando .cofre svg{width:100%;height:100%}
 @keyframes late{50%{opacity:.45}}
+/* rama n8n: flujos */
+.ramas{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;margin-bottom:16px;background:var(--s1)}
+.ramas button{height:38px;min-width:64px;padding:0 18px;border-radius:7px;font-size:14px;font-weight:500;color:var(--tx3);transition:background .15s,color .15s}
+.ramas button:hover{color:var(--tx2)}.ramas button.on{background:var(--s3);color:var(--tx)}
+.fcol{max-width:940px}
+#fx>.card.fcorre{margin-top:16px;padding:18px 20px}
+.flujo{display:flex;align-items:stretch;gap:34px;overflow-x:auto;padding:16px 4px 10px}
+.fn{position:relative;flex:none;width:160px;min-height:96px;padding:12px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);text-align:left;color:var(--tx);display:flex;flex-direction:column;gap:8px}
+.fn.disp{border-radius:34px 10px 10px 34px;padding-left:20px}
+.flujo .fn+.fn::before{content:"";position:absolute;left:-35px;top:50%;width:33px;height:1px;background:var(--tx3)}
+.flujo .fn+.fn::after{content:"";position:absolute;left:-7px;top:calc(50% - 4px);border:4px solid transparent;border-left:6px solid var(--tx3);border-right:0}
+.fn .fi,.nodocfg .fi{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;flex:none;background:var(--bg)}
+.fn .fi svg,.nodocfg .fi svg{width:17px;height:17px}
+.fn .ft{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fn b{font-weight:500;font-size:13.5px;line-height:1.25}
+.fn small{font:400 10.5px/1.35 var(--mono);color:var(--tx3)}
+.fn small.det{color:var(--tx2);font-size:11px;word-break:break-word}
+.fn .cuenta{position:absolute;top:-10px;right:10px;font:400 10.5px var(--mono);background:var(--w);color:#08090a;border-radius:10px;padding:2px 8px}
+.fn.pend::before{content:"";position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--w)}
+button.fn{cursor:pointer;transition:border-color .15s}button.fn:hover:not(:disabled){border-color:var(--tx3)}.fn.sel{border-color:var(--w)}
+.fn.vacio{border-style:dashed;background:transparent;color:var(--tx3);justify-content:center;align-items:center;font:400 13px var(--mono)}
+.piezas{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.piezas .fn.usada{opacity:.22;cursor:default}
+.fdatos{margin-top:12px}.fdatos .tabla{max-height:300px}.fdatos td{white-space:normal;min-width:110px}
+.nodocfg{margin-top:14px;padding:18px 20px}
+.nodocfg .cab{display:flex;gap:12px;align-items:center;margin-bottom:14px}.nodocfg .cab b{font-weight:500}
+.llega{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;font-size:12.5px;color:var(--tx3)}
+.llega button{font:400 12.5px var(--mono);padding:0 12px;min-height:34px;border-radius:7px;background:var(--s3);border:1px solid var(--line2);color:var(--tx)}
+.llega button:hover{border-color:var(--tx3)}
+.cfg{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 14px;align-items:center}
+.cfg>span{color:var(--tx3);font-size:12.5px}
+.cfg .val{font:400 13.5px/2 var(--mono);color:var(--tx2);white-space:pre-wrap;word-break:break-word;background:#050506;border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.ex{color:#78d9ec}
+.cfg input{font:inherit;line-height:1.5;color:var(--tx);background:rgba(255,255,255,.08);border:0;box-shadow:inset 0 -1px 0 var(--tx3);border-radius:5px;padding:2px 7px;margin:0 2px;min-width:7ch;max-width:100%;outline:0}
+.cfg input::placeholder{color:var(--tx3)}
+.cfg input:focus{background:rgba(255,255,255,.14);box-shadow:inset 0 -1px 0 var(--w)}
+.cfg input.falta{box-shadow:0 0 0 1px var(--tx2)}
+.opcs{display:grid;gap:8px;margin-top:16px}
+.opc{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 18px;border:1px solid var(--line2);border-radius:10px;background:var(--s1);font-size:15px;min-height:54px;transition:border-color .15s}
+.opc:hover{border-color:var(--tx3)}.opc.no{opacity:.4;text-decoration:line-through}.opc.si{border-color:var(--w);background:var(--s2)}
+.opc .le{font:400 12px var(--mono);color:var(--tx3);width:14px;flex:none}
+.feedback.malf{border-color:var(--tx3)}.feedback.malf::before{content:"Error en el flujo";color:var(--tx)}
+.explica{color:var(--tx2);font-size:14.5px;margin:12px auto 0;max-width:440px}
+@media (max-width:700px){.flujo{flex-direction:column;gap:28px;overflow:visible;padding:14px 0 6px}.flujo .fn{width:100%;min-height:0;flex-direction:row;align-items:center}
+  .flujo .fn+.fn::before{left:50%;top:-29px;width:1px;height:27px}.flujo .fn+.fn::after{left:calc(50% - 4px);top:-8px;border:4px solid transparent;border-top:6px solid var(--tx3);border-bottom:0}
+  .piezas .fn{width:calc(50% - 6px)}.cfg{grid-template-columns:minmax(0,1fr);gap:4px}.cfg>span{margin-top:8px}#fx>.card.fcorre{padding:14px}}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--s3);border:1px solid var(--line2);padding:10px 18px;border-radius:8px;z-index:60;font-size:14px;display:none;max-width:90vw}
 .toast.on{display:block;animation:sube .25s}
 </style>
@@ -263,8 +309,9 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 
 <main class="wrap">
   <section class="vista on" id="v-mapa">
+    <div class="ramas" id="ramas" role="tablist" aria-label="Rama"><button data-rama="sql" role="tab">SQL</button><button data-rama="n8n" role="tab">n8n</button></div>
     <div class="card hero">
-      <div><div class="rama lab">Rama 01 · SQL · Steam, Cine y Mundo</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
+      <div><div class="rama lab" id="heroRama">Rama 01 · SQL · Steam, Cine y Mundo</div><h1 id="heroTit">Tu cofre tiene 11.353 juegos de Steam.</h1><p class="muted" id="heroSub">Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.</p></div>
       <button class="btn oro" id="btnSeguir">Seguir</button>
     </div>
     <div id="repaso"></div>
@@ -295,6 +342,24 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
     </div>
   </section>
 
+  <section class="vista" id="v-flujo">
+    <button class="volver" data-ir="mapa">__I_atras__ Mapa</button>
+    <div class="fcol">
+      <div class="card enunciado" id="fEnun"></div>
+      <div id="fx"></div>
+      <div class="acciones">
+        <button class="btn oro" id="btnFRun">Ejecutar flujo</button>
+        <button class="btn chico" id="btnFPista">Pista</button>
+        <button class="btn chico" id="btnFSol">Ver solución</button>
+        <button class="btn chico" id="btnFBase">Empezar de nuevo</button>
+      </div>
+      <div id="fPistas"></div>
+      <div class="feedback" id="fb3"></div>
+      <div class="res" id="fRes"></div>
+      <div id="fGan"></div>
+    </div>
+  </section>
+
   <section class="vista" id="v-lab">
     <div class="mision">
       <aside class="card esquema" id="esquema2"></aside>
@@ -314,7 +379,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
   </section>
 
   <section class="vista" id="v-arbol">
-    <div class="card hero"><div><div class="rama lab">Tu árbol de habilidades</div><h1 id="arbolTit">Cada nodo que cerrás te acerca al oficio.</h1><p class="muted">En SQL se completa jugando y el premio son cursos gratis para seguir afuera. En el resto, hacés el curso gratis que te sugiero y marcás el nodo (+XP).</p></div></div>
+    <div class="card hero"><div><div class="rama lab">Tu árbol de habilidades</div><h1 id="arbolTit">Cada nodo que cerrás te acerca al oficio.</h1><p class="muted">En SQL y n8n se completa jugando y el premio son cursos gratis para seguir afuera. En el resto, hacés el curso gratis que te sugiero y marcás el nodo (+XP).</p></div></div>
     <div id="arbol"></div>
   </section>
 
@@ -381,6 +446,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
       <div class="card">
         <h3>Datos</h3>
         <p>Muestra de 11.353 juegos del dataset «Steam Store Games» de Nik Davis (Kaggle, CC BY 4.0): juegos con 50 reseñas o más, tienda del Reino Unido, mayo de 2019. Precios en libras (£). Motor: SQLite (sql.js) dentro del navegador, sin internet.</p>
+        <p>Rama n8n: los flujos corren simulados dentro de la app, con datos y respuestas de Claude de ejemplo, sin internet. Para el n8n de verdad, los cursos oficiales gratis se abren en el Árbol.</p>
         <p>Versión __VERSION__ · Tipografía Google Sans (OFL)</p>
         <button class="btn chico" id="btnBorrar">Borrar los datos de este dispositivo</button>
         <span id="borrarConf" hidden> ¿Seguro? Si tenés la sincronización activa, vuelve a bajar todo desde la nube. Para empezar de cero de verdad usá «Olvidar y restaurar». <button class="btn chico" id="btnBorrarSi">Sí, borrar</button></span>
@@ -400,6 +466,7 @@ textarea.codigo{width:100%;height:84px;background:#050506;color:var(--tx2);borde
 <script>/*__SQLJS__*/</script>
 <script>/*__MISIONES__*/</script>
 <script>/*__MOTOR__*/</script>
+<script>/*__FLUJOS__*/</script>
 <script>/*__ARBOL__*/</script>
 <script>/*__SYNC__*/</script>
 <script>
@@ -620,6 +687,9 @@ function repasoDelDia() {
   return hs[Math.floor(Date.now() / 864e5) % hs.length];
 }
 function pintarMapa() {
+  document.querySelectorAll('#ramas button').forEach(function (b) { b.classList.toggle('on', b.dataset.rama === ramaVista); b.setAttribute('aria-selected', b.dataset.rama === ramaVista); });
+  if (ramaVista === 'n8n') return pintarMapaF();
+  $('#heroRama').textContent = 'Rama 01 · SQL · Steam, Cine y Mundo'; $('#heroTit').textContent = 'Tu cofre tiene 11.353 juegos de Steam.'; $('#heroSub').textContent = 'Cada misión te pide sacar algo con SQL. Misiones de 5 minutos, sin apuro.';
   var h = '';
   NIVELES.forEach(function (nv) {
     var ms = MISIONES.filter(function (m) { return m.nivel === nv.n; }), hechas = ms.filter(function (m) { return st.hechas[m.id]; }).length, ok = nivelDesbloqueado(nv.n);
@@ -634,7 +704,7 @@ function pintarMapa() {
   var rp = repasoDelDia(), hecho = st.repasoDia === hoy();
   $('#repaso').innerHTML = rp ? '<div class="card repaso"><div><span class="lab">Repaso del día · 3 minutos</span><div class="rt">' + esc(rp.titulo) + '</div><div class="muted" style="font-size:13px">' + (hecho ? 'Ya hiciste el repaso de hoy. Podés repetirlo cuando quieras.' : 'La misma misión, pero desde cero y sin huecos. Repasar es lo que hace que no se te olvide. +5 XP.') + '</div></div><button class="btn' + (hecho ? '' : ' oro') + '" data-repaso="' + rp.id + '">' + (hecho ? 'Repasar de nuevo' : 'Repasar') + '</button></div>' : '';
   $('#niveles').innerHTML = h;
-  var sig = siguiente(), total = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }).length;
+  var sig = siguiente(), total = MISIONES.filter(function (m) { return st.hechas[m.id]; }).length;
   $('#btnSeguir').textContent = sig ? (total ? 'Seguir: ' + sig.titulo : 'Empezar') : 'Ir al Laboratorio';
   if (total) { $('#heroTit').textContent = sig ? 'Próxima: ' + sig.titulo : '¡Vaciaste el cofre!'; $('#heroSub').textContent = total + ' de ' + MISIONES.length + ' misiones · ' + (esSabado() ? 'hoy es sábado: XP doble' : 'cuando tengas 5 minutos'); }
 }
@@ -779,7 +849,7 @@ $('#capa').addEventListener('click', function (e) {
 });
 function cerrarPremio() { $('#capa').classList.remove('on'); }
 function chequearLogros(silencioso) {
-  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date(), Arbol.totalHechos(st, MISIONES));
+  var nuevos = Motor.logrosNuevos(st, MISIONES, new Date(), Arbol.totalHechos(st, TODAS));
   nuevos.forEach(function (id) { st.logros[id] = Date.now(); });
   if (nuevos.length) { guardar(); if (!silencioso) nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; toast('Logro: ' + l.nombre); }); }
   return nuevos;
@@ -810,14 +880,14 @@ function ejecutarLab() {
 function pintarArbol() {
   var h = '';
   RAMAS.forEach(function (r) {
-    var hechos = r.nodos.filter(function (n) { return Arbol.hecho(n, st, MISIONES); }).length;
+    var hechos = r.nodos.filter(function (n) { return Arbol.hecho(n, st, TODAS); }).length;
     h += '<div class="card rama-arbol"><div class="cab"><h3>' + esc(r.nombre) + '</h3><span class="muted" style="font-size:13px">' + esc(r.tema) + '</span><span class="cnt">' + hechos + '/' + r.nodos.length + '</span></div>';
     r.nodos.forEach(function (n) {
       n.rama = r.id; n.modo = r.modo;
-      var e = Arbol.estado(n, st, MISIONES), mostrar = r.modo === 'jugable' ? e === 'hecho' : e !== 'bloqueado';
+      var e = Arbol.estado(n, st, TODAS), mostrar = r.modo === 'jugable' ? e === 'hecho' : e !== 'bloqueado';
       h += '<div class="nodo ' + e + '"><b>' + esc(n.titulo) + '</b><div class="nd">' + esc(n.desc) + '</div>';
-      if (e === 'bloqueado') h += '<div class="falta">Primero: ' + Arbol.faltan(n, st, MISIONES).map(esc).join(', ') + '</div>';
-      if (r.modo === 'jugable' && e === 'abierto') h += '<div class="acc"><button class="btn chico" data-ir="mapa">Ir a las misiones</button><span class="muted" style="font-size:12px">Al terminar sus misiones se abren los cursos.</span></div>';
+      if (e === 'bloqueado') h += '<div class="falta">Primero: ' + Arbol.faltan(n, st, TODAS).map(esc).join(', ') + '</div>';
+      if (r.modo === 'jugable' && e === 'abierto') h += '<div class="acc"><button class="btn chico" data-irrama="' + r.id + '">Ir a las misiones</button><span class="muted" style="font-size:12px">Al terminar sus misiones se abren los cursos.</span></div>';
       if (mostrar) h += '<div class="cursos">' + n.cursos.map(function (c) { return '<a href="' + c.url + '" target="_blank" rel="noopener"><b>' + esc(c.t) + '</b> · ' + esc(c.por) + (c.nota ? '<small>' + esc(c.nota) + '</small>' : '') + '</a>'; }).join('') + '</div>';
       if (r.modo === 'guia' && e === 'abierto') h += '<div class="acc"><button class="btn chico oro" data-nodo="' + n.id + '">Terminé: marcar nodo (+' + n.xp + ' XP)</button></div>';
       if (r.modo === 'guia' && e === 'hecho') h += '<div class="falta">Completado · +' + (st.hechas['n:' + n.id] || {}).xp + ' XP</div>';
@@ -826,9 +896,10 @@ function pintarArbol() {
     h += '</div>';
   });
   $('#arbol').innerHTML = h;
-  $('#arbolTit').textContent = Arbol.totalHechos(st, MISIONES) + ' de ' + Arbol.nodos().length + ' nodos completos.';
+  $('#arbolTit').textContent = Arbol.totalHechos(st, TODAS) + ' de ' + Arbol.nodos().length + ' nodos completos.';
 }
 $('#arbol').addEventListener('click', function (e) {
+  var rr = e.target.closest('[data-irrama]'); if (rr) { ramaVista = rr.dataset.irrama; localStorage.setItem('elevate.rama', ramaVista); ir('mapa'); return; }
   var b = e.target.closest('[data-nodo]'); if (!b) return;
   var n = Arbol.porId(b.dataset.nodo); if (!n || st.hechas['n:' + n.id]) return;
   var nvAntes = Motor.nivelDe(st.xp);
@@ -837,10 +908,172 @@ $('#arbol').addEventListener('click', function (e) {
   chequearLogros(false); pintarArbol(); sincronizar();
 });
 
+/* ── Rama n8n: flujos simulados (src/flujos.js) ── */
+var TODAS = MISIONES.concat(FLUJOS), ramaVista = localStorage.getItem('elevate.rama') === 'n8n' ? 'n8n' : 'sql', actF = null, ultInput = null;
+var ICF = {
+  form: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>', reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>', lapiz: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  embudo: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>', ia: '<path d="M12 3v18M3 12h18M5.8 5.8l12.4 12.4M18.2 5.8L5.8 18.2"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  planilla: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 10h16M4 15h16M10 4v16"/>', tacho: '<path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/>'
+};
+function icf(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (ICF[n] || '') + '</svg>'; }
+function nodoHtml(n, o, tag) {
+  var T = FL.TIPOS[n.t]; o = o || {}; tag = tag || 'div';
+  return '<' + tag + ' class="fn' + (T.disparador ? ' disp' : '') + (o.cls || '') + '"' + (o.attr || '') + '>' + (o.cuenta ? '<span class="cuenta">' + o.cuenta + '</span>' : '') + '<span class="fi">' + icf(T.ico) + '</span><span class="ft"><b>' + esc(n.nombre) + '</b><small>' + esc(T.tipo) + '</small>' + (o.det && n.cfg.length ? '<small class="det">' + esc(detalle(n)) + '</small>' : '') + '</span></' + tag + '>';
+}
+function detalle(n) { var t = n.t === 'filter' ? n.cfg.map(function (c) { return c[1]; }).join(' ') : n.cfg[n.cfg.length - 1][1]; t = t.replace(/\n+/g, ' '); return t.length > 72 ? t.slice(0, 70) + '…' : t; }
+function itemsTabla(items) {
+  if (!items.length) return '<div class="resinfo">No sale ningún item.</div>';
+  var cols = []; items.forEach(function (it) { Object.keys(it).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); }); });
+  return miniTabla({ columns: cols, values: items.map(function (it) { return cols.map(function (c) { return it[c] === undefined ? null : it[c]; }); }) }, 10);
+}
+/** Dibuja un flujo ya ejecutado: cada nodo con sus items; tocando un nodo se ve qué salió de él (como en n8n). */
+function flujoCorrido(dest, r, sel) {
+  dest._r = r;
+  dest.innerHTML = '<div class="flujo">' + r.traza.map(function (p, i) { return nodoHtml(p.nodo, { attr: ' data-paso="' + i + '" aria-label="Ver qué sale de ' + esc(p.nodo.nombre) + '"', cuenta: p.sale.length + (p.sale.length === 1 ? ' item' : ' items') }, 'button'); }).join('') + '</div><div class="fdatos"></div>';
+  verPaso(dest, sel === undefined ? r.traza.length - 1 : sel);
+}
+function verPaso(dest, i) {
+  var p = dest._r.traza[i]; dest.querySelectorAll('.fn').forEach(function (b, j) { b.classList.toggle('sel', j === i); });
+  dest.querySelector('.fdatos').innerHTML = '<div class="resinfo">Sale de «' + esc(p.nodo.nombre) + '» · ' + esc(p.nota) + '</div>' + itemsTabla(p.sale);
+}
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-paso]'); if (b) verPaso(b.closest('.fcorre'), +b.dataset.paso); });
+function nivelFOk(n) { var i = NIVELES_F.map(function (x) { return x.n; }).indexOf(n); return i === 0 || FLUJOS.some(function (m) { return m.nivel === NIVELES_F[i - 1].n && st.hechas[m.id]; }); }
+function siguienteF() { return FLUJOS.filter(function (m) { return !st.hechas[m.id] && nivelFOk(m.nivel); })[0] || null; }
+function pintarMapaF() {
+  var total = FLUJOS.filter(function (m) { return st.hechas[m.id]; }).length, sig = siguienteF();
+  $('#heroRama').textContent = 'Rama 02 · n8n · Automatizar con IA';
+  $('#heroTit').textContent = !total ? 'Flujos que trabajan por vos.' : sig ? 'Próxima: ' + sig.titulo : '¡Rama n8n completa!';
+  $('#heroSub').textContent = total ? total + ' de ' + FLUJOS.length + ' misiones · ' + (esSabado() ? 'hoy es sábado: XP doble' : 'cuando tengas 5 minutos') : 'Armá automatizaciones con IA como en n8n: algo pasa, Claude lo entiende y otro nodo actúa. Sin instalar nada, de a 5 minutos.';
+  $('#btnSeguir').textContent = sig ? (total ? 'Seguir: ' + sig.titulo : 'Empezar') : 'Ver el árbol';
+  $('#repaso').innerHTML = '';
+  var h = '<div class="serie lab">n8n · flujos simulados con datos de ejemplo</div>';
+  NIVELES_F.forEach(function (nv, i) {
+    var ms = FLUJOS.filter(function (m) { return m.nivel === nv.n; }), hechas = ms.filter(function (m) { return st.hechas[m.id]; }).length, ok = nivelFOk(nv.n);
+    h += '<div class="card nivel' + (ok ? '' : ' bloq') + '"><div class="cab"><span class="num">0' + (i + 1) + '</span><h3>' + nv.nombre + '</h3><span class="cnt">' + hechas + '/' + ms.length + '</span></div><div class="tema">' + esc(nv.tema) + '</div><div class="mis">';
+    ms.forEach(function (m) { var hc = st.hechas[m.id]; h += '<button class="mi' + (hc ? ' hecha' : '') + (m.jefe ? ' jefe' : '') + '" data-f="' + m.id + '"' + (ok ? '' : ' disabled') + '><span class="est">' + (hc ? ic('ok') : !ok ? ic('cand') : m.jefe ? ic('jefe') : '') + '</span><span>' + esc(m.titulo) + '</span><span class="xp">' + (hc ? '+' + hc.xp + ' XP' : Motor.xpMision(m) + ' XP') + '</span></button>'; });
+    h += '</div></div>';
+  });
+  $('#niveles').innerHTML = h;
+}
+function abrirFlujo(id) {
+  var m = FLUJOS.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+  actF = m; m._pistas = 0; m._sol = false;
+  var nv = NIVELES_F.filter(function (x) { return x.n === m.nivel; })[0], hc = st.hechas[m.id];
+  $('#fEnun').innerHTML = '<span class="etq lab">' + (m.jefe ? 'Jefe · ' : '') + 'n8n · ' + esc(nv.nombre) + (hc ? ' · hecha' : '') + '</span><h2>' + esc(m.titulo) + '</h2><p>' + m.historia + '</p>' +
+    '<details class="aprende leccion"><summary>Lección · 1 minuto</summary><p class="idea">' + m.idea + '</p>' +
+    (m.ejemplo ? '<div class="ej fcorre"><div class="flujo">' + m.ejemplo.flujo.map(function (n) { return nodoHtml(n); }).join('') + '</div><button class="btn chico" data-fej>Ejecutar el ejemplo</button></div>' : '') +
+    '<p><span class="lab">Receta</span><br>' + m.aprende + '</p></details>';
+  var bej = $('#fEnun [data-fej]'); if (bej) bej.onclick = function () { var d = this.parentNode; d.insertAdjacentHTML('afterbegin', '<span class="lab">' + esc(m.ejemplo.t) + '</span>'); var c = document.createElement('div'); d.appendChild(c); c.className = 'fcorre'; this.remove(); d.querySelector('.flujo').remove(); flujoCorrido(c, FL.correr(m.ejemplo.flujo)); };
+  $('#fPistas').innerHTML = ''; fb('fb3'); $('#fRes').innerHTML = ''; $('#fGan').innerHTML = '';
+  var el = m.tipo === 'elegir'; $('#btnFPista').disabled = !m.pistas.length; $('#btnFSol').hidden = el; $('#btnFRun').hidden = el; $('#btnFBase').hidden = el;
+  pintarEjercicio();
+  ir('flujo'); window.scrollTo(0, 0);
+}
+function pintarExpr(t) { return esc(t).replace(/\{\{|\}\}|\$json(\.[\wÀ-ſ]+)*\.?/g, function (x) { return '<span class="ex">' + x + '</span>'; }); }
+function pintarEjercicio() {
+  var m = actF, x = $('#fx'), h;
+  if (m.tipo === 'elegir') { x.innerHTML = '<div class="opcs">' + m.opciones.map(function (o, i) { return '<button class="opc" data-op="' + i + '"><span class="le">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>'; }).join('') + '</div>'; return; }
+  if (m.tipo === 'ordenar') { m._orden = (st.campos[m.id] || []).filter(function (k) { return m.piezas.some(function (p) { return p.k === k; }); }); pintarOrden(); return; }
+  var vals = st.campos[m.id] || [], k = 0, traza = FL.correr(FL.rellenar(m.flujo, m.sol)).traza;
+  h = '<div class="card fcorre"><span class="lab">Tu flujo · el punto marca lo que falta configurar</span><div class="flujo">' + m.flujo.map(function (n) { return nodoHtml(n, { cls: n.cfg.some(function (c) { return /___/.test(c[1]); }) ? ' pend' : '' }); }).join('') + '</div></div>';
+  m.flujo.forEach(function (n, i) {
+    if (!n.cfg.some(function (c) { return /___/.test(c[1]); })) return;
+    var campos = Object.keys(traza[i].entra[0] || {});
+    h += '<div class="card nodocfg"><div class="cab"><span class="fi">' + icf(FL.TIPOS[n.t].ico) + '</span><div><b>' + esc(n.nombre) + '</b><br><small class="lab">' + esc(FL.TIPOS[n.t].tipo) + '</small></div></div>';
+    h += '<div class="llega"><span>Le llega:</span>' + campos.map(function (c) { return '<button data-campo="' + esc(c) + '" title="Usar este campo">' + esc(c) + '</button>'; }).join('') + '</div><div class="cfg">';
+    n.cfg.forEach(function (c) {
+      h += '<span>' + esc(c[0]) + '</span><div class="val">' + c[1].split('___').map(function (t, j, a) { var v = vals[k] || ''; return pintarExpr(t) + (j < a.length - 1 ? '<input data-h="' + (k++) + '" value="' + esc(v) + '" size="' + Math.max(6, v.length + 1) + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" aria-label="Completá este hueco" placeholder="___">' : ''); }).join('') + '</div>';
+    });
+    h += '</div></div>';
+  });
+  x.innerHTML = h;
+  if (matchMedia('(pointer:fine)').matches) { var v0 = [].filter.call(x.querySelectorAll('input'), function (i) { return !i.value; })[0]; if (v0) setTimeout(function () { v0.focus(); }, 30); }
+}
+function pintarOrden() {
+  var m = actF, ord = m._orden, pz = {}, h, n = Math.max(m.sol.length, ord.length), i;
+  m.piezas.forEach(function (p) { pz[p.k] = p; });
+  h = '<div class="card fcorre"><span class="lab">Tu flujo' + (ord.length ? ' · tocá un nodo para sacarlo' : '') + '</span><div class="flujo">';
+  for (i = 0; i < n; i++) h += ord[i] ? nodoHtml(pz[ord[i]], { attr: ' data-sacar="' + i + '"' }, 'button') : '<div class="fn vacio">' + (i + 1) + '</div>';
+  h += '</div></div><div class="lab" style="margin-top:18px">Piezas · tocá para sumarlas en orden</div><div class="piezas">' + m.piezas.map(function (p) { var u = ord.indexOf(p.k) >= 0; return nodoHtml(p, { cls: u ? ' usada' : '', det: true, attr: ' data-poner="' + p.k + '"' + (u ? ' disabled' : '') }, 'button'); }).join('') + '</div>';
+  $('#fx').innerHTML = h;
+}
+function guardarF() { var m = actF; st.campos[m.id] = m.tipo === 'ordenar' ? m._orden.slice() : [].map.call(document.querySelectorAll('#fx input'), function (i) { return i.value; }); clearTimeout(guardar.t); guardar.t = setTimeout(guardar, 400); }
+$('#fx').addEventListener('click', function (e) {
+  var m = actF, t;
+  if ((t = e.target.closest('[data-op]'))) {
+    var i = +t.dataset.op; if (t.classList.contains('no') || $('#fx .opc.si')) return;
+    if (i === m.ok) { t.classList.add('si'); fb('fb3'); ganarF(m, null); }
+    else { t.classList.add('no'); st.errores = (st.errores || 0) + 1; guardar(); chequearLogros(); fb('fb3', 'info', esc(m.porque[i])); }
+    return;
+  }
+  if ((t = e.target.closest('[data-poner]')) && !t.disabled) { m._orden.push(t.dataset.poner); guardarF(); pintarOrden(); return; }
+  if ((t = e.target.closest('[data-sacar]'))) { m._orden.splice(+t.dataset.sacar, 1); guardarF(); pintarOrden(); return; }
+  if ((t = e.target.closest('[data-campo]'))) {
+    var card = t.closest('.nodocfg'), ins = [].slice.call(card.querySelectorAll('input')), inp = ultInput && card.contains(ultInput) ? ultInput : ins.filter(function (x) { return !x.value.trim(); })[0] || ins[0];
+    inp.value = t.dataset.campo; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    var sig = ins.filter(function (x) { return !x.value.trim(); })[0]; if (sig) sig.focus(); else inp.focus();
+  }
+});
+$('#fx').addEventListener('mousedown', function (e) { if (e.target.closest('[data-campo]')) e.preventDefault(); });
+$('#fx').addEventListener('focusin', function (e) { if (e.target.tagName === 'INPUT') ultInput = e.target; });
+$('#fx').addEventListener('input', function (e) { var i = e.target; if (i.tagName !== 'INPUT') return; i.classList.remove('falta'); i.size = Math.max(6, i.value.length + 1); guardarF(); });
+$('#fx').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT' && e.key === 'Enter') { e.preventDefault(); comprobarF(); } });
+function comprobarF() {
+  var m = actF, c, d; $('#fGan').innerHTML = '';
+  if (m.tipo === 'ordenar') {
+    c = FL.corregirOrden(m, m._orden);
+    /* 🥚 v2.7 */ if (c.bucle && !st.vBucle) { st.vBucle = 1; guardar(); toast('Un disparador al final: así nacen los bucles infinitos. n8n no te deja, y vos tampoco.'); }
+    if (!c.ok) { fb('fb3', 'info', esc(c.msg)); $('#fRes').innerHTML = ''; return; }
+  } else {
+    var ins = [].slice.call(document.querySelectorAll('#fx input')), vac = ins.filter(function (i) { return !i.value.trim(); });
+    if (vac.length) { vac.forEach(function (i) { i.classList.add('falta'); }); vac[0].focus(); fb('fb3', 'info', vac.length === 1 ? 'Falta completar el campo marcado.' : 'Faltan completar los campos marcados.'); return; }
+    c = FL.corregir(m, ins.map(function (i) { return i.value; }));
+    if (c.error) { st.errores = (st.errores || 0) + 1; guardar(); chequearLogros(); fb('fb3', 'malf', esc(c.msg)); $('#fRes').innerHTML = ''; return; }
+  }
+  $('#fRes').innerHTML = '<div class="lab">Ejecución · tocá un nodo para ver qué sale</div><div class="fcorre"></div>';
+  flujoCorrido($('#fRes .fcorre'), c.r, c.ok ? undefined : c.i);
+  if (!c.ok) { fb('fb3', 'info', esc(c.msg)); return; }
+  fb('fb3'); ganarF(m, c.r);
+}
+function ganarF(m, r) {
+  var previa = st.hechas[m.id], xp = 0, subio = false, h;
+  if (!previa) {
+    xp = Motor.xpMision(m); if (m._sol) xp = Math.ceil(xp / 2); if (esSabado()) xp *= 2;
+    var nvA = Motor.nivelDe(st.xp); st.xp += xp; st.hechas[m.id] = { xp: xp, pistas: m._pistas || 0, sol: !!m._sol, fecha: Date.now() };
+    var sem = Motor.semana(new Date()); if (st.semanas.indexOf(sem) < 0) st.semanas.push(sem);
+    guardar(); subio = Motor.nivelDe(st.xp) > nvA;
+  }
+  var nuevos = chequearLogros(true), sig = siguienteF();
+  var abiertos = previa ? [] : RAMAS.filter(function (x) { return x.id === 'n8n'; })[0].nodos.filter(function (n) { return n.niveles.indexOf(m.nivel) >= 0 && Arbol.hecho(n, st, TODAS); });
+  h = '<div class="marca">' + LOGO + '</div><div class="est">' + (previa ? 'Misión repetida' : 'Flujo funcionando') + '</div><h2>' + esc(m.titulo) + '</h2>';
+  if (xp) h += '<div class="xpgana">+' + xp + ' XP</div><div class="muted" style="font-size:13px">' + (esSabado() ? 'XP doble de sábado · ' : '') + (m._sol ? 'mitad por mirar la solución, igual suma' : m._pistas ? 'con ' + m._pistas + (m._pistas === 1 ? ' pista' : ' pistas') : 'sin ayuda') + '</div>';
+  if (subio) h += '<div class="nuevo-logro">' + ic('arriba') + '<span>Subiste a nivel ' + Motor.nivelDe(st.xp) + ': <b>' + Motor.titulo(Motor.nivelDe(st.xp)) + '</b></span></div>';
+  h += '<p class="explica">' + esc(m.explica) + '</p>';
+  if (r) h += '<details class="leer" open><summary>Cómo corrió tu flujo, paso a paso</summary><ol class="pasos">' + r.traza.map(function (p) { return '<li><span><b>' + esc(p.nodo.nombre) + '</b> · ' + esc(p.nota) + '</span></li>'; }).join('') + '</ol><p class="nota">En n8n de verdad es igual: cada nodo recibe items, hace lo suyo y los pasa. Si un nodo no recibe nada, no hace nada.</p></details>';
+  abiertos.forEach(function (n) { h += '<div class="nuevo-logro">' + ic('compass') + '<span>Nodo del árbol completo: <b>' + esc(n.titulo) + '</b>. Se abrieron cursos gratis para seguir en el n8n real:</span></div><div class="cursos" style="text-align:left">' + n.cursos.map(function (c) { return '<a href="' + c.url + '" target="_blank" rel="noopener"><b>' + esc(c.t) + '</b> · ' + esc(c.por) + (c.nota ? '<small>' + esc(c.nota) + '</small>' : '') + '</a>'; }).join('') + '</div>'; });
+  nuevos.forEach(function (id) { var l = Motor.LOGROS.filter(function (x) { return x.id === id; })[0]; h += '<div class="nuevo-logro">' + ic(l.ico) + '<span>Logro: <b>' + l.nombre + '</b> · ' + l.desc + '</span></div>'; });
+  h += '<div class="acciones" style="justify-content:center;margin-top:16px">' + (sig ? '<button class="btn oro" data-fsig="' + sig.id + '">Siguiente: ' + esc(sig.titulo) + '</button>' : '') + '<button class="btn" data-mapa>Mapa</button></div>';
+  $('#fGan').innerHTML = '<div class="card premio dentro">' + h + '</div>';
+  setTimeout(function () { ($('#fRes .fcorre') || $('#fGan')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 60);
+  pintarBarra(); sincronizar();
+}
+$('#fGan').addEventListener('click', function (e) { var t = e.target.closest('[data-fsig],[data-mapa]'); if (!t) return; if (t.dataset.fsig) abrirFlujo(t.dataset.fsig); else ir('mapa'); });
+$('#btnFRun').onclick = comprobarF;
+$('#btnFPista').onclick = function () { var m = actF; if (m._pistas >= m.pistas.length) return; $('#fPistas').insertAdjacentHTML('beforeend', '<div class="pista">' + esc(m.pistas[m._pistas]) + '</div>'); m._pistas++; $('#btnFPista').disabled = m._pistas >= m.pistas.length; };
+$('#btnFSol').onclick = function () {
+  var m = actF; if (!st.hechas[m.id]) m._sol = true;
+  if (m.tipo === 'ordenar') { m._orden = m.sol.slice(); guardarF(); pintarOrden(); }
+  else { [].forEach.call(document.querySelectorAll('#fx input'), function (i, j) { i.value = m.sol[j]; i.size = Math.max(6, i.value.length + 1); i.classList.remove('falta'); }); guardarF(); }
+  fb('fb3', 'info', 'Esta es una forma de resolverla. Mirala, tocá «Ejecutar flujo» y sumás la mitad del XP. Sin culpa: mirar soluciones también es aprender.');
+};
+$('#btnFBase').onclick = function () { delete st.campos[actF.id]; guardar(); fb('fb3'); $('#fRes').innerHTML = ''; $('#fGan').innerHTML = ''; pintarEjercicio(); };
+
 /* ── Logros ── */
 function pintarLogros() {
   var hc = Object.keys(st.hechas).filter(function (k) { return k.indexOf('n:') !== 0; }), r = Motor.racha(st.semanas, new Date());
-  $('#stats').innerHTML = [[st.xp, 'XP'], [Motor.nivelDe(st.xp), 'nivel · ' + Motor.titulo(Motor.nivelDe(st.xp))], [hc.length + '/' + MISIONES.length, 'misiones'], [r, r === 1 ? 'semana de racha' : 'semanas de racha']].map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
+  $('#stats').innerHTML = [[st.xp, 'XP'], [Motor.nivelDe(st.xp), 'nivel · ' + Motor.titulo(Motor.nivelDe(st.xp))], [hc.length + '/' + (MISIONES.length + FLUJOS.length), 'misiones'], [r, r === 1 ? 'semana de racha' : 'semanas de racha']].map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>'; }).join('');
   $('#logros').innerHTML = Motor.LOGROS.filter(function (l) { return !l.oculto || st.logros[l.id]; }).map(function (l) {
     var ok = st.logros[l.id], nom = l.id === 'arqueo' ? 'Arqueólogo' : l.nombre, desc = l.id === 'arqueo' ? 'Miraste debajo del piso.' : l.desc;
     return '<div class="card logro' + (ok ? '' : ' no') + '"><div class="l-ico">' + ic(l.ico) + '</div><div><b>' + nom + '</b><small>' + desc + (ok ? ' · ' + new Date(ok).toLocaleDateString('es-AR') : '') + '</small></div></div>';
@@ -850,7 +1083,7 @@ function pintarLogros() {
 /* ── Navegación ── */
 function ir(v) {
   document.querySelectorAll('.vista').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
-  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v === 'mision' && b.dataset.v === 'mapa')); });
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || ((v === 'mision' || v === 'flujo') && b.dataset.v === 'mapa')); });
   if (v === 'mapa') pintarMapa();
   if (v === 'logros') pintarLogros();
   if (v === 'arbol') pintarArbol();
@@ -860,8 +1093,9 @@ function ir(v) {
 $('#nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ir(b.dataset.v); });
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
 $('#repaso').addEventListener('click', function (e) { var b = e.target.closest('[data-repaso]'); if (b) abrirMision(b.dataset.repaso, true); });
-$('#niveles').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b && !b.disabled) abrirMision(b.dataset.m); });
-$('#btnSeguir').onclick = function () { var s = siguiente(); s ? abrirMision(s.id) : ir('lab'); };
+$('#niveles').addEventListener('click', function (e) { var b = e.target.closest('[data-m],[data-f]'); if (b && !b.disabled) b.dataset.f ? abrirFlujo(b.dataset.f) : abrirMision(b.dataset.m); });
+$('#btnSeguir').onclick = function () { if (ramaVista === 'n8n') { var f = siguienteF(); return f ? abrirFlujo(f.id) : ir('arbol'); } var s = siguiente(); s ? abrirMision(s.id) : ir('lab'); };
+$('#ramas').addEventListener('click', function (e) { var b = e.target.closest('[data-rama]'); if (!b) return; ramaVista = b.dataset.rama; localStorage.setItem('elevate.rama', ramaVista); pintarMapa(); });
 $('#volver').onclick = function () { ir('mapa'); };
 $('#btnAjustes').onclick = function () { ir('ajustes'); };
 $('#btnRun').onclick = ejecutarMision;
@@ -904,8 +1138,11 @@ function alcances() {
   grupo('Temas de SQL', 'serie:Cine', 'Cine', ids(function (m) { return NIVELES[m.nivel - 1].serie === 'Cine'; }));
   grupo('Temas de SQL', 'serie:Mundo', 'Mundo', ids(function (m) { return NIVELES[m.nivel - 1].serie === 'Mundo'; }));
   NIVELES.forEach(function (nv) { grupo('Módulos (niveles)', 'nivel:' + nv.n, 'Nivel ' + nv.n + ' · ' + nv.nombre, ids(function (m) { return m.nivel === nv.n; })); });
-  RAMAS.forEach(function (r) { if (r.modo === 'guia') grupo('Ramas del árbol', 'rama:' + r.id, r.nombre, r.nodos.map(function (n) { return 'n:' + n.id; })); });
-  RAMAS.forEach(function (r) { if (r.modo === 'guia') r.nodos.forEach(function (n) { grupo('Nodos del árbol', 'nodo:' + n.id, r.nombre + ' · ' + n.titulo, ['n:' + n.id]); }); });
+  function fids(nvs) { return FLUJOS.filter(function (m) { return nvs.indexOf(m.nivel) >= 0; }).map(function (m) { return m.id; }); }
+  NIVELES_F.forEach(function (nv) { grupo('Módulos (niveles)', 'nivelf:' + nv.n, 'n8n · ' + nv.nombre, fids([nv.n])); });
+  function claves(r, n) { return r.modo === 'guia' ? ['n:' + n.id] : r.id === 'n8n' ? fids(n.niveles) : null; }
+  RAMAS.forEach(function (r) { if (r.modo === 'guia' || r.id === 'n8n') grupo('Ramas del árbol', 'rama:' + r.id, r.nombre, [].concat.apply([], r.nodos.map(function (n) { return claves(r, n); }))); });
+  RAMAS.forEach(function (r) { r.nodos.forEach(function (n) { var c = claves(r, n); if (c) grupo('Nodos del árbol', 'nodo:' + n.id, r.nombre + ' · ' + n.titulo, c); }); });
   return out;
 }
 var olvidoPend = null;

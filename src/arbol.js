@@ -17,6 +17,12 @@ var RAMAS = [
     { id: 'sql-otros', titulo: 'Otros datos: Cine y Mundo', desc: 'Lo mismo, pero con datos que no conocés: lo que se te queda es el oficio, no la tabla.', niveles: [13, 14, 15, 16, 17], req: ['sql-pro'],
       cursos: [CURSO('SQL Zoo', 'SQLZoo', 'https://sqlzoo.net/', 'Muchos ejercicios sobre datos del mundo'), CURSO('Select Star SQL', 'Zi Chong Kao', 'https://selectstarsql.com/', 'Libro interactivo sobre datos reales')] }
   ] },
+  { id: 'n8n', nombre: 'Automatización con n8n', modo: 'jugable', tema: 'Flujos con IA', nodos: [
+    { id: 'n8n-base', titulo: 'Tu primer flujo con IA', desc: 'Qué es n8n: disparador → acción → Claude, y expresiones {{ $json }}.', niveles: [101, 102], req: [],
+      cursos: [CURSO('Level one', 'n8n (curso oficial)', 'https://docs.n8n.io/courses/level-one/', 'Gratis, en texto: tu primer flujo de verdad en n8n'), CURSO('Nodo de Anthropic', 'Documentación de n8n', 'https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-langchain.anthropic', 'Cómo conectar Claude a tus flujos')] },
+    { id: 'n8n-datos', titulo: 'Decidir y mapear', desc: 'Filter, If y pasar datos de un sistema a otro.', niveles: [103], req: ['n8n-base'],
+      cursos: [CURSO('Level two', 'n8n (curso oficial)', 'https://docs.n8n.io/courses/level-two/', 'Datos, condiciones y errores en flujos reales'), CURSO('Expresiones', 'Documentación de n8n', 'https://docs.n8n.io/code/expressions/', 'Todo lo que se puede poner entre {{ }}')] }
+  ] },
   { id: 'py', nombre: 'Python', modo: 'guia', tema: 'Automatizar y analizar', nodos: [
     { id: 'py-base', titulo: 'Python desde cero', desc: 'Variables, listas, funciones. Lo que olvidaste del curso de 2025.', req: [], xp: 60,
       cursos: [CURSO('Python', 'Kaggle Learn', 'https://www.kaggle.com/learn/python', '5 horas, ejercicios en el navegador'), CURSO('Scientific Computing with Python', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/scientific-computing-with-python/')] },

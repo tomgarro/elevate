@@ -1,9 +1,9 @@
 """Genera index.html (un solo archivo, anda sin internet) desde src/.  Uso:  python3 build.py
-Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprimida, las misiones y el motor de juego."""
+Mete adentro: el motor SQLite (vendor/sql-wasm.*), la base data/botin.db comprimida, las misiones (SQL y n8n) y el motor de juego."""
 import base64, gzip, os, re
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-VERSION = '2.6.0'
+VERSION = '2.7.0'
 PUSH_URL = 'https://elevate-push.tomas-garro-95.workers.dev'   # https://elevate-push.TU-USUARIO.workers.dev  (vacío = avisos sin conectar)
 
 def leer(*p, modo='r'):
@@ -30,6 +30,7 @@ def main():
         '/*__SQLJS__*/': leer('vendor', 'sql-wasm.js'),
         '/*__MISIONES__*/': leer('src', 'misiones.js'),
         '/*__MOTOR__*/': leer('src', 'motor.js'),
+        '/*__FLUJOS__*/': leer('src', 'flujos.js'),
         '/*__ARBOL__*/': leer('src', 'arbol.js'),
         '/*__SYNC__*/': leer('src', 'sync.js'),
         '/*__FUENTES__*/': faces,

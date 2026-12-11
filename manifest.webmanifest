@@ -1,7 +1,7 @@
 {
   "name": "Elevate",
   "short_name": "Elevate",
-  "description": "Tu árbol de habilidades gamificado. Rama 1: SQL con juegos de Steam.",
+  "description": "Tu árbol de habilidades gamificado. Ramas jugables: SQL y automatización con n8n.",
   "lang": "es-AR",
   "start_url": "./",
   "scope": "./",

@@ -23,6 +23,6 @@ jobs:
           open("data/botin.db", "wb").write(gzip.decompress(base64.b64decode(db)))
           sys.exit(0 if ok else 1)
           PY
-      - run: node tests/misiones.test.js && node tests/push.test.mjs && node tests/sync.test.js
-      - run: node tests/e2e.js
+      - run: node tests/misiones.test.js && node tests/flujos.test.js && node tests/push.test.mjs && node tests/sync.test.js
+      - run: node tests/e2e.js && node tests/e2e_n8n.js
       - run: pip install playwright && python3 -m playwright install chromium && python3 tests/e2e_vincular.py

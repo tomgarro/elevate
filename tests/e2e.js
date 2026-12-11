@@ -155,7 +155,7 @@ let fallas = 0; const ok = (c, m) => { if (!c) { fallas++; console.log('✗', m)
   await pg.screenshot({ path: SHOTS + '/7-ajustes.png', fullPage: true }); await pg.uncheck('#avisoSem');
   await pg.click('#nav [data-v="mapa"]'); await pg.screenshot({ path: SHOTS + '/8-mapa.png', fullPage: true });
   await pg.click('#nav [data-v="arbol"]'); await pg.waitForSelector('#arbol .nodo');
-  ok(await pg.locator('#arbol .nodo').count() === 19, 'el árbol muestra los 19 nodos');
+  ok(await pg.locator('#arbol .nodo').count() === 21, 'el árbol muestra los 21 nodos');
   ok(await pg.locator('#arbol .nodo.bloqueado .cursos').count() === 0, 'nodos bloqueados no muestran cursos');
   const xpArb = await pg.evaluate(() => st.xp); await pg.click('[data-nodo="py-base"]');
   ok(await pg.evaluate((x) => st.xp === x + 60 && !!st.hechas['n:py-base'], xpArb), 'marcar un nodo guía suma 60 XP');

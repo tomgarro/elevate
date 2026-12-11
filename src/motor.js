@@ -83,6 +83,8 @@ var Motor = (function () {
     { id: 'ventanas', ico: 'compass', nombre: 'Mirar por la ventana', desc: 'Terminaste el nivel de funciones ventana.' },
     { id: 'raiz', ico: 'compass', nombre: 'Primera raíz', desc: 'Completaste un nodo del árbol.' },
     { id: 'bosque', ico: 'crown', nombre: 'Bosque', desc: '6 nodos del árbol completos.' },
+    { id: 'flujo1', ico: 'target', nombre: 'Primer flujo', desc: 'Tu primera misión de n8n.' },
+    { id: 'automata', ico: 'gem', nombre: 'Automatizador', desc: 'Terminaste la rama de n8n.' },
     { id: 'arqueo', ico: 'urn', nombre: '???', desc: 'Secreto.', oculto: true }
   ];
   /** Logros nuevos según el estado. `ahora` es la fecha local. */
@@ -102,6 +104,9 @@ var Motor = (function () {
     chk('ventanas', misiones.filter(function (x) { return x.nivel === 12; }).every(function (x) { return h[x.id]; }));
     chk('raiz', (nodos || 0) >= 1);
     chk('bosque', (nodos || 0) >= 6);
+    var fl = ids.filter(function (i) { return /^f\d+$/.test(i); }).length;
+    chk('flujo1', fl >= 1);
+    chk('automata', typeof FLUJOS !== 'undefined' && fl >= FLUJOS.length);
     chk('todo', misiones.every(function (m) { return h[m.id]; }));
     return out;
   }

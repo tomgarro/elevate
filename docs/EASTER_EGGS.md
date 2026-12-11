@@ -20,3 +20,8 @@
 - **Qué es:** un aviso guardado para quien mira a Argentina en el tiempo con los datos del mundo.
 - **Cómo se activa:** una consulta que nombre `'Argentina'` y la columna `esperanza_vida` y devuelva filas (la misión «Argentina en el tiempo» o el Laboratorio). Sale una sola vez.
 - **Cómo se apaga:** borrar la línea marcada con 🥚 v2.2 en la función `huevo` de `src/app.html` y correr `python3 build.py`.
+
+## v2.7.0 · Bucle infinito
+- **Qué es:** un aviso guardado para quien arma un flujo de n8n que termina en un disparador.
+- **Cómo se activa:** en una misión de «armar el flujo» de la rama n8n, poner un disparador (formulario u horario) como último nodo y tocar «Ejecutar flujo». Sale una sola vez.
+- **Cómo se apaga:** borrar la línea marcada con 🥚 v2.7 en la función `comprobarF` de `src/app.html` y correr `python3 build.py`.

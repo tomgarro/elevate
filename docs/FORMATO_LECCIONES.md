@@ -40,3 +40,8 @@ Una misión es un objeto en `src/misiones.js`:
 - `src/sync.js` (app) y `unir` en el Worker comparten la regla: lo olvidado deja una marca con hora (`borrados[clave]`) que mata lo hecho antes; lo hecho/restaurado después gana. XP = suma de lo hecho + 50 secreto + 5 por repaso + `xpBase`.
 - Antes de cada olvido se guarda un punto de restauración (últimos 8, viajan con la sincronización). Restaurar recupera lo que falta, sin tocar lo nuevo.
 - `tests/sync.test.js` compara app y Worker.
+
+## Rama n8n (v2.7.0, `src/flujos.js`)
+- n8n no corre en la PWA: `FL` simula lo justo (items, expresiones `{{ $json.campo }}`, Filter, Edit Fields, HTTP, Claude con respuestas de ejemplo, Gmail/Slack/Telegram/Sheets). Niveles 101–103 en `NIVELES_F`, misiones `f01…` en `FLUJOS` (se guardan en `st.hechas` como cualquier misión: sincronizan sin tocar el Worker).
+- Tipos: `elegir` (opciones + `porque` de cada error), `ordenar` (`piezas` + `sol` con las claves; las que sobran explican en `porque`), `completar` (`flujo` con `___` en la configuración + `sol` en orden). La corrección corre tu flujo y el de la solución y compara nodo por nodo.
+- Cada misión: `historia, idea, ejemplo{flujo,t}, aprende, explica, pistas`. `tests/flujos.test.js` vigila que la solución pase, los errores típicos no y que el enunciado no regale la expresión. `tests/e2e_n8n.js` la juega en Chromium (PC, tablet 1280×800, celu, iPhone).
